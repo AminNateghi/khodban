@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { Text } from "./Text";
 
-export type SegmentedButtonOption = {
+type SegmentedButtonOption = {
   label: string;
   value: string;
 };
@@ -34,7 +34,7 @@ interface MultiSelectProps extends BaseProps {
 
 type SegmentedButtonsProps = SingleSelectProps | MultiSelectProps;
 
-export const SegmentedButtons: React.FC<SegmentedButtonsProps> = (props) => {
+export function SegmentedButtons(props: SegmentedButtonsProps) {
   const { buttons, multiSelect, value, onValueChange, containerStyle } = props;
 
   const handlePress = (buttonValue: string) => {
@@ -99,7 +99,7 @@ export const SegmentedButtons: React.FC<SegmentedButtonsProps> = (props) => {
       </View>
     </>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
