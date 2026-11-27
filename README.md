@@ -144,6 +144,7 @@ No auth, no network. `query-client.ts` is a bare `new QueryClient()`.
 
 <a href='https://github.com/AminNateghi/khodban/releases/latest'><img height=70 alt='Get it on GitHub' src='./assets/github.png'/></a>
 <a href='https://cafebazaar.ir/app/xyz.nateghi.khodban'><img height=70 alt='Get it on CafeBazaar' src='./assets/cafebazaar.png'/></a>
+<a href='https://myket.ir/app/xyz.nateghi.khodban'><img height=70 alt='Get it on Myket' src='./assets/myket.png'/></a>
 
   </div>
 </details>
