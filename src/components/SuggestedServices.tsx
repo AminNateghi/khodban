@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { Theme } from "@/constants";
 import {
@@ -30,10 +30,9 @@ export function SuggestedServices({ reminderTypes, onSelect }: Props) {
           const hasReminder = reminderTypes.includes(serviceType);
 
           return (
-            <>
+            <View key={serviceType}>
               {!hasReminder && (
                 <Pressable
-                  key={serviceType}
                   accessibilityRole="button"
                   accessibilityLabel={`${t("reminders.suggestionAction")}: ${getServiceTypeTitle(serviceType, t)}`}
                   style={({ pressed }) => [
@@ -50,7 +49,7 @@ export function SuggestedServices({ reminderTypes, onSelect }: Props) {
                   </Text>
                 </Pressable>
               )}
-            </>
+            </View>
           );
         })}
       </ScrollView>
