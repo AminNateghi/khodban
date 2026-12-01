@@ -30,11 +30,13 @@ import { useActiveVehicle } from "@/repositories/active-vehicle";
 import { SoldVehicleNotice } from "@/components/SoldVehicleNotice";
 import { Toast } from "@/components/CustomToast";
 import {
+  defaultReminderSettings,
   ReminderSettings,
   parseReminderSettings,
   reminderSettingsToForm,
   type ReminderSettingsFormValues,
 } from "@/components/forms/ReminderSettings";
+import { SUGGESTED_SERVICES } from "@/constants/suggested-services";
 import {
   useGetReminder,
   useGetReminderForService,
@@ -52,8 +54,16 @@ const defaultValues = {
 };
 
 export default function ServiceForm() {
-  const params = useLocalSearchParams<{ id?: string; reminderId?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    reminderId?: string;
+    suggestionType?: string;
+  }>();
   const [id] = useState<number>(Number(params.id));
+  const suggestedService = SUGGESTED_SERVICES.find(
+    (suggestion) => suggestion.serviceType === params.suggestionType,
+  );
+
   const reminderId = Number(params.reminderId) || null;
   const navigation = useNavigation();
   const { t, isRTL, currencySymbol } = useTranslation();
@@ -111,10 +121,36 @@ export default function ServiceForm() {
 
   useEffect(() => {
     if (!id) {
-      reset(defaultValues);
+      reset({
+        ...defaultValues,
+        ...(suggestedService ? { type: [suggestedService.serviceType] } : {}),
+      });
+      setReminderSettings(
+        suggestedService
+          ? {
+              ...defaultReminderSettings,
+              serviceType: suggestedService.serviceType,
+              ...(suggestedService.reminder
+                ? {
+                    mode: suggestedService.reminder.mode,
+                    triggerType: suggestedService.reminder.triggerType,
+                    odometerInterval:
+                      "odometerInterval" in suggestedService.reminder
+                        ? String(suggestedService.reminder.odometerInterval)
+                        : "",
+                    dateIntervalMonths:
+                      "dateIntervalMonths" in suggestedService.reminder
+                        ? String(suggestedService.reminder.dateIntervalMonths)
+                        : "",
+                  }
+                : {}),
+            }
+          : null,
+      );
+      setReminderSettingsTouched(suggestedService !== undefined);
       return;
     }
-  }, [id, reset]);
+  }, [id, reset, suggestedService]);
 
   useEffect(() => {
     if (!data || !id) {

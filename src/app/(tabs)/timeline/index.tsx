@@ -72,6 +72,8 @@ export default function TimelineScreen() {
       title: t("menus.timeline"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
+      headerLeft: () => <></>,
+      headerRight: () => <></>,
     });
   }, [navigation, t]);
 

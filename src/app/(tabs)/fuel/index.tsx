@@ -36,6 +36,8 @@ export default function FuelScreen() {
       title: t("menus.fuel"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
+      headerLeft: () => <></>,
+      headerRight: () => <></>,
     });
   });
 

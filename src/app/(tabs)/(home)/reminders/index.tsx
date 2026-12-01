@@ -2,6 +2,7 @@ import { PlusIcon, TimerIcon } from "lucide-react-native";
 import { useLayoutEffect, useMemo } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { EmptyState } from "@/components/EmptyState";
+import { SuggestedServices } from "@/components/SuggestedServices";
 import { Theme } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
 import { useReminders } from "@/repositories/reminder-repository";
@@ -88,6 +89,26 @@ export default function RemindersScreen() {
             title={t("reminders.noReminders")}
             subtitle={t("reminders.noRemindersDescription")}
           />
+        }
+        ListHeaderComponent={
+          !activeVehicle?.sold ? (
+            <SuggestedServices
+              services={services ?? []}
+              reminderTypes={reminders.flatMap((reminder) =>
+                reminder.data.serviceType ? [reminder.data.serviceType] : [],
+              )}
+              onSelect={(suggestion) =>
+                navigateOnce(() =>
+                  router.push({
+                    pathname: "/services/form",
+                    params: {
+                      suggestionType: suggestion.serviceType,
+                    },
+                  }),
+                )
+              }
+            />
+          ) : undefined
         }
         ListFooterComponent={<View style={styles.listFooter} />}
       />

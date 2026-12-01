@@ -29,6 +29,8 @@ export default function ExpensesScreen() {
       title: t("menus.expenses"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
+      headerLeft: () => <></>,
+      headerRight: () => <></>,
     });
   }, [navigation, t]);
 

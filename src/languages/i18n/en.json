@@ -252,6 +252,8 @@
     "title": "Service Reminders",
     "noReminders": "No Reminders Set",
     "noRemindersDescription": "By setting a reminder, you won't forget scheduled maintenance services",
+    "suggestionsTitle": "Common recurring services",
+    "suggestionAction": "Log service & set reminder",
     "confirmDelete": "Delete this reminder record?",
     "addWithRecord": "Reminder for this record",
     "enableForRecord": "Set a reminder for this record",

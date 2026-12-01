@@ -252,6 +252,8 @@
     "title": "یادآور سرویس‌ها",
     "noReminders": "هیچ یادآوری ثبت نشده",
     "noRemindersDescription": "با ثبت یادآوری، سرویس‌های دوره‌ای را فراموش نخواهید کرد",
+    "suggestionsTitle": "سرویس‌های دوره‌ای رایج",
+    "suggestionAction": "ثبت سرویس و یادآوری",
     "confirmDelete": "آیا این مورد را حذف می‌کنید؟",
     "addWithRecord": "یادآور برای این مورد",
     "enableForRecord": "یادآور تنظیم شود؟",

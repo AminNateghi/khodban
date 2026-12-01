@@ -30,6 +30,8 @@ export default function ServicesScreen() {
       title: t("menus.services"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
+      headerLeft: () => <></>,
+      headerRight: () => <></>,
     });
   }, [navigation, t]);
 

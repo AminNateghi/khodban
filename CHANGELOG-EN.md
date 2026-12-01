@@ -1,6 +1,7 @@
 # v2.1.0
 
 - Add Notification Settings
+- Add service suggestion to the reminder
 
 # v2.0.0
 
