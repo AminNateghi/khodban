@@ -57,6 +57,7 @@
     "subitemLanguage": "تغییر زبان برنامه",
     "itemRecentChanges": "تغییرات برنامه",
     "subitemRecentChanges": "مشاهده آخرین تغییرات برنامه",
+    "subitemSettings": "تنظیمات برنامه",
     "vehicles": "خودروهای من",
     "subitemVehicle": "مشاهده خودروهای ثبت شده",
     "itemReminder": "یادآوری",
@@ -73,7 +74,16 @@
   "settings": {
     "distanceUnit": "واحد مسافت",
     "fuelUnit": "واحد سوخت",
-    "currencySymbol": "واحد پول"
+    "currencySymbol": "واحد پول",
+    "notificationsTitle": "اعلان‌ها",
+    "reminderNotifications": "اعلان‌های یادآوری سرویس‌ها",
+    "maintenanceNotification": "یادآوری نگهداری خودرو",
+    "maintenanceNotificationToggle": "یادآوری دوره‌ای نگهداری",
+    "maintenanceNotificationInterval": "یادآوری هر",
+    "maintenanceNotificationEvery": "{days} روز",
+    "maintenanceNotificationBody": "در چند روز گذشته هیچ‌گونه نگهداری‌ای از خودروی خود انجام نداده‌اید؟",
+    "maintenanceNotificationPermissionDenied": "اعلان‌ها غیرفعال هستند. برای دریافت این یادآوری، آن‌ها را در تنظیمات سیستم فعال کنید.",
+    "maintenanceNotificationError": "به‌روزرسانی اعلان نگهداری خودرو انجام نشد."
   },
   "database": {
     "title": "مدیریت پایگاه‌داده برنامه",

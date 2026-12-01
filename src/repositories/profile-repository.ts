@@ -14,7 +14,11 @@ import { remindersQueryKey } from "./reminder-repository";
 import { expenseQueryKey } from "./expense-repository";
 import { fuelQueryKey } from "./fuel-repository";
 import { serviceQueryKey } from "./service-repository";
-import { removeAllReminderNotifications } from "@/utils/reminder-notifications";
+import {
+  refreshReminderNotifications,
+  removeAllReminderNotifications,
+} from "@/utils/reminder-notifications";
+import { syncMaintenanceNotification } from "@/utils/maintenance-notifications";
 
 export const profileQueryKey = {
   profile: ["profile"],
@@ -41,6 +45,80 @@ export function useSaveProfileLanguage() {
         language,
       }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
+    },
+  });
+}
+
+export function useSaveMaintenanceNotificationSettings() {
+  return useMutation({
+    mutationFn: async ({
+      enabled,
+      intervalDays,
+      requestPermission = false,
+    }: {
+      enabled: boolean;
+      intervalDays: number;
+      requestPermission?: boolean;
+    }) => {
+      const previous = await db.query.profileRecords.findFirst({
+        where: eq(profileRecords.id, 1),
+      });
+      if (!previous) throw new Error("Profile settings not found");
+
+      try {
+        const notificationPermissionGranted = await syncMaintenanceNotification(
+          enabled,
+          intervalDays,
+          requestPermission,
+        );
+        await db
+          .update(profileRecords)
+          .set({
+            maintenanceNotificationsEnabled:
+              enabled && notificationPermissionGranted,
+            maintenanceNotificationIntervalDays: intervalDays,
+          })
+          .where(eq(profileRecords.id, 1));
+
+        return { notificationPermissionGranted };
+      } catch (error) {
+        await syncMaintenanceNotification(
+          previous.maintenanceNotificationsEnabled,
+          previous.maintenanceNotificationIntervalDays,
+        );
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
+    },
+  });
+}
+
+export function useSaveReminderNotificationsEnabled() {
+  return useMutation({
+    mutationFn: async (enabled: boolean) => {
+      await db
+        .update(profileRecords)
+        .set({ reminderNotificationsEnabled: enabled })
+        .where(eq(profileRecords.id, 1));
+
+      if (!enabled) {
+        await removeAllReminderNotifications();
+        return {
+          notificationPermissionGranted: true,
+          notificationSyncFailed: false,
+        };
+      }
+
+      const reminders = await db.select().from(remindersRecords);
+      return refreshReminderNotifications(reminders);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
+    },
+    onError: () => {
       queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
     },
   });

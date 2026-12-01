@@ -57,6 +57,7 @@
     "subitemLanguage": "Change app language",
     "itemRecentChanges": "Recent changes",
     "subitemRecentChanges": "See the latest app updates",
+    "subitemSettings": "Configure app preferences",
     "vehicles": "My Vehicles",
     "subitemVehicle": "See your vehicles",
     "itemReminder": "Reminders",
@@ -73,7 +74,16 @@
   "settings": {
     "distanceUnit": "Distance unit",
     "fuelUnit": "Fuel unit",
-    "currencySymbol": "Currency symbol"
+    "currencySymbol": "Currency symbol",
+    "notificationsTitle": "Notifications",
+    "reminderNotifications": "Service reminder notifications",
+    "maintenanceNotification": "Maintenance check-in",
+    "maintenanceNotificationToggle": "Periodic maintenance notification",
+    "maintenanceNotificationInterval": "Remind me every",
+    "maintenanceNotificationEvery": "{days} days",
+    "maintenanceNotificationBody": "Haven't you done any maintenance on your car in the last few days?",
+    "maintenanceNotificationPermissionDenied": "Notifications are disabled. Enable them in system settings to receive this reminder.",
+    "maintenanceNotificationError": "Could not update the maintenance notification."
   },
   "database": {
     "title": "Database",

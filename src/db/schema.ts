@@ -31,6 +31,24 @@ export const profileRecords = sqliteTable("profile", {
   onboarding: integer("onboarding", { mode: "boolean" })
     .notNull()
     .default(false),
+  maintenanceNotificationsEnabled: integer(
+    "maintenance_notifications_enabled",
+    {
+      mode: "boolean",
+    },
+  )
+    .notNull()
+    .default(false),
+  maintenanceNotificationIntervalDays: integer(
+    "maintenance_notification_interval_days",
+  )
+    .notNull()
+    .default(4),
+  reminderNotificationsEnabled: integer("reminder_notifications_enabled", {
+    mode: "boolean",
+  })
+    .notNull()
+    .default(true),
 });
 
 export const vehiclesRecords = sqliteTable("vehicles", {

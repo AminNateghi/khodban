@@ -10,8 +10,8 @@ import {
   BoxIcon,
   CarIcon,
   HardDriveIcon,
-  HistoryIcon,
   MessageSquareTextIcon,
+  SettingsIcon,
   TimerIcon,
   XIcon,
 } from "lucide-react-native";
@@ -35,11 +35,6 @@ export default function AppDrawer({ visible, onClose }: Props) {
     router.push("/(tabs)/(home)/database");
   };
 
-  const handleShowRecentChanges = () => {
-    onClose();
-    router.push("/(tabs)/(home)/recent-changes");
-  };
-
   const handleVehicles = () => {
     onClose();
     router.navigate("/(tabs)/(home)/vehicles");
@@ -48,6 +43,11 @@ export default function AppDrawer({ visible, onClose }: Props) {
   const handleReminders = () => {
     onClose();
     router.navigate("/(tabs)/(home)/reminders");
+  };
+
+  const handleSettings = () => {
+    onClose();
+    router.push("/(tabs)/(home)/settings");
   };
 
   const handleDisclaimer = () => {
@@ -104,30 +104,30 @@ export default function AppDrawer({ visible, onClose }: Props) {
             showsVerticalScrollIndicator={false}
           >
             <MenuItem
-              icon={<CarIcon size={21} color={Theme.primary} />}
+              icon={<CarIcon size={21} color={Theme.text} />}
               title={t("drawer.vehicles")}
               description={t("drawer.subitemVehicle")}
               onPress={handleVehicles}
             />
             <MenuItem
-              icon={<TimerIcon size={21} color={Theme.green} />}
+              icon={<TimerIcon size={21} color={Theme.text} />}
               title={t("drawer.itemReminder")}
               description={t("drawer.subitemReminder")}
               onPress={handleReminders}
             />
+            <MenuItem
+              icon={<SettingsIcon size={21} color={Theme.text} />}
+              title={t("menus.settings")}
+              description={t("drawer.subitemSettings")}
+              onPress={handleSettings}
+            />
 
             <View style={GlobalStyles.separator} />
             <MenuItem
-              icon={<BoxIcon size={21} color={Theme.primaryDark} />}
+              icon={<BoxIcon size={21} color={Theme.text} />}
               title={t("drawer.itemAbout")}
               description={t("drawer.subitemAbout")}
               onPress={handleAbout}
-            />
-            <MenuItem
-              icon={<HistoryIcon size={21} color={Theme.mulberry} />}
-              title={t("drawer.itemRecentChanges")}
-              description={t("drawer.subitemRecentChanges")}
-              onPress={handleShowRecentChanges}
             />
 
             <Language />
@@ -140,7 +140,7 @@ export default function AppDrawer({ visible, onClose }: Props) {
             />
             <View style={GlobalStyles.separator} />
             <MenuItem
-              icon={<MessageSquareTextIcon size={21} color={Theme.orange} />}
+              icon={<MessageSquareTextIcon size={21} color={Theme.text} />}
               title={t("drawer.disclaimer")}
               description={t("drawer.disclaimerPrompt")}
               onPress={handleDisclaimer}

@@ -10,7 +10,12 @@ import {
   View,
 } from "react-native";
 import { Text } from "@/components/Text";
-import { ArrowLeftIcon, ArrowRightIcon, ShareIcon } from "lucide-react-native";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  HistoryIcon,
+  ShareIcon,
+} from "lucide-react-native";
 import { Theme } from "@/constants";
 import { Card } from "@/components/Card";
 import { convertEnglishNumberToPersian } from "@/utils/number-format";
@@ -30,7 +35,10 @@ export default function AboutScreen() {
       headerTitleAlign: "center",
       headerLeft: () =>
         isRTL ? (
-          <></>
+          <IconButton
+            icon={<HistoryIcon />}
+            onPress={() => router.push("/(tabs)/(home)/recent-changes")}
+          />
         ) : (
           <IconButton icon={<ArrowLeftIcon />} onPress={() => router.back()} />
         ),
@@ -38,7 +46,10 @@ export default function AboutScreen() {
         isRTL ? (
           <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
         ) : (
-          <></>
+          <IconButton
+            icon={<HistoryIcon />}
+            onPress={() => router.push("/(tabs)/(home)/recent-changes")}
+          />
         ),
     });
   }, [navigation, t, isRTL]);

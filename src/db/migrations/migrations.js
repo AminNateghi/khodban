@@ -16,6 +16,8 @@ import m0011 from './0011_abandoned_justice.sql';
 import m0012 from './0012_vehicle_settings.sql';
 import m0013 from './0013_second_fuel_source.sql';
 import m0014 from './0014_fuel_tank_selection.sql';
+import m0015 from './0015_maintenance_notifications.sql';
+import m0016 from './0016_reminder_notification_setting.sql';
 
   export default {
     journal,
@@ -34,7 +36,9 @@ m0010,
 m0011,
 m0012,
 m0013,
-m0014
+m0014,
+m0015,
+m0016
     }
   }
   

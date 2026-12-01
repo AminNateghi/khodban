@@ -38,7 +38,7 @@ export default function Language() {
   return (
     <>
       <MenuItem
-        icon={<Languages size={21} color={Theme.primary} />}
+        icon={<Languages size={21} color={Theme.text} />}
         title={t("drawer.itemLanguage")}
         description={t("drawer.subitemLanguage")}
         onPress={() => setModalVisible(true)}

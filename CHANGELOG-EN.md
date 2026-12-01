@@ -1,3 +1,7 @@
+# v2.1.0
+
+- Add Notification Settings
+
 # v2.0.0
 
 - Rename App from Yadli to Khodban

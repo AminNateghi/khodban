@@ -113,6 +113,11 @@ export async function syncReminderNotification(
 
   await removeReminderNotification(reminder.id);
 
+  const profile = await db.query.profileRecords.findFirst({
+    where: eq(profileRecords.id, 1),
+  });
+  if (profile?.reminderNotificationsEnabled === false) return true;
+
   const [service, expense] = await Promise.all([
     reminder.serviceId
       ? db.query.servicesRecords.findFirst({
@@ -155,9 +160,6 @@ export async function syncReminderNotification(
     .toDate();
   if (notificationDate.getTime() <= Date.now()) return true;
 
-  const profile = await db.query.profileRecords.findFirst({
-    where: eq(profileRecords.id, 1),
-  });
   const language = profile?.language ?? "fa";
 
   const permission = await Notifications.getPermissionsAsync();
