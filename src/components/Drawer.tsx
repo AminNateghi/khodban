@@ -10,6 +10,7 @@ import {
   BoxIcon,
   CarIcon,
   HardDriveIcon,
+  HistoryIcon,
   MessageSquareTextIcon,
   SettingsIcon,
   TimerIcon,
@@ -40,9 +41,9 @@ export default function AppDrawer({ visible, onClose }: Props) {
     router.navigate("/(tabs)/(home)/vehicles");
   };
 
-  const handleReminders = () => {
+  const handleTimeline = () => {
     onClose();
-    router.navigate("/(tabs)/(home)/reminders");
+    router.navigate("/(tabs)/(home)/timeline");
   };
 
   const handleSettings = () => {
@@ -110,10 +111,10 @@ export default function AppDrawer({ visible, onClose }: Props) {
               onPress={handleVehicles}
             />
             <MenuItem
-              icon={<TimerIcon size={21} color={Theme.text} />}
-              title={t("drawer.itemReminder")}
-              description={t("drawer.subitemReminder")}
-              onPress={handleReminders}
+              icon={<HistoryIcon size={21} color={Theme.text} />}
+              title={t("drawer.itemTimeline")}
+              description={t("drawer.subitemTimeline")}
+              onPress={handleTimeline}
             />
             <MenuItem
               icon={<SettingsIcon size={21} color={Theme.text} />}

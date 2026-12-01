@@ -95,7 +95,7 @@ export default function TimelineScreen() {
         title: getServiceTypeTitle(service.type, t),
         amount: service.cost,
         icon: WrenchIcon,
-        color: Theme.mulberry,
+        color: Theme.purple,
         subtitle: `${numberFormat(service.odometer, { isRTL })} ${t("common.odometer")}`,
       })),
       ...(expenses ?? []).map((expense: ExpenseDto) => ({

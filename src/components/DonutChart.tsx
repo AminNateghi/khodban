@@ -34,7 +34,7 @@ export default function DonutChart(props: Props) {
     {
       label: t("dashboard.serviceCosts"),
       value: servicePercentage,
-      color: Theme.mulberry,
+      color: Theme.purple,
     },
     {
       label: t("dashboard.fuelCosts"),
@@ -143,7 +143,7 @@ export default function DonutChart(props: Props) {
           }}
         >
           {renderLegendItem(Theme.orange, t("dashboard.fuelCosts"))}
-          {renderLegendItem(Theme.mulberry, t("dashboard.serviceCosts"))}
+          {renderLegendItem(Theme.purple, t("dashboard.serviceCosts"))}
           {renderLegendItem(Theme.violet, t("dashboard.expenses"))}
         </View>
       </View>

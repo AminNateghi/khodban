@@ -2,8 +2,8 @@ import { router, Tabs, useSegments } from "expo-router";
 import {
   BanknoteIcon,
   FuelIcon,
-  HistoryIcon,
   LayoutDashboardIcon,
+  TimerIcon,
   WrenchIcon,
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -66,17 +66,17 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="timeline"
+        name="reminders"
         options={{
-          title: t("menus.timeline"),
+          title: t("menus.reminders"),
           tabBarIcon: ({ color, size }) => (
-            <HistoryIcon size={size} color={color} />
+            <TimerIcon size={size} color={color} />
           ),
         }}
         listeners={{
           tabPress: (e) => {
             e.preventDefault();
-            router.navigate("/(tabs)/timeline");
+            router.navigate("/(tabs)/reminders");
           },
         }}
       />

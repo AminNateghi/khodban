@@ -22,6 +22,7 @@ export const Theme = {
 
   violet: "#8B5CF6",
   gray: "#1f1f21",
+  purple: "#3c3c79",
   blue: "#007AFF",
   green: "#16a34a",
 
