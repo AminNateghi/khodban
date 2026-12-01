@@ -40,7 +40,7 @@
   },
   "menus": {
     "dashboard": "داشبورد",
-    "timeline": "خط زمانی",
+    "timeline": "سوابق",
     "fuel": "سوخت‌گیری",
     "services": "سرویس‌ها",
     "expenses": "هزینه‌ها",
@@ -49,7 +49,7 @@
     "vehicles": "خودروها"
   },
   "timeline": {
-    "emptyTitle": "موردی در خط زمانی نیست",
+    "emptyTitle": "موردی در سوابق نیست",
     "emptyDescription": "سوخت‌گیری‌ها، سرویس‌ها و هزینه‌ها در اینجا نمایش داده می‌شوند"
   },
   "drawer": {
@@ -63,7 +63,7 @@
     "subitemSettings": "تنظیمات برنامه",
     "vehicles": "خودروهای من",
     "subitemVehicle": "مشاهده خودروهای ثبت شده",
-    "itemTimeline": "خط زمانی",
+    "itemTimeline": "سوابق",
     "subitemTimeline": "فهرست همه سوابق",
     "itemAbout": "معرفی",
     "subitemAbout": "توضیحی درمورد برنامه",
