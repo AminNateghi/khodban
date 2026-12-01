@@ -20,6 +20,7 @@
     "confirm": "Confirm",
     "loading": "Loading...",
     "selectDate": "Select Date",
+    "selectTime": "Select Time",
     "required": "Required",
     "saved": "Saved",
     "deleted": "Deleted",
@@ -32,6 +33,8 @@
     "year": "Year",
     "month": "Month",
     "day": "Day",
+    "hour": "Hour",
+    "minute": "Minute",
     "days": "days",
     "chooseLanguage": "Choose Language"
   },
@@ -81,6 +84,7 @@
     "maintenanceNotificationToggle": "Periodic maintenance notification",
     "maintenanceNotificationInterval": "Remind me every",
     "maintenanceNotificationEvery": "{days} days",
+    "maintenanceNotificationTime": "Notification time",
     "maintenanceNotificationBody": "Haven't you done any maintenance on your car in the last few days?",
     "maintenanceNotificationPermissionDenied": "Notifications are disabled. Enable them in system settings to receive this reminder.",
     "maintenanceNotificationError": "Could not update the maintenance notification."

@@ -5,7 +5,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Platform, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { Text } from "@/components/Text";
@@ -18,6 +18,7 @@ import {
 } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import migrations from "@/db/migrations/migrations";
+import { refreshMaintenanceNotificationQueue } from "@/utils/maintenance-notifications";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,6 +48,26 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [loaded]);
+
+  useEffect(() => {
+    if (!loaded || !success || Platform.OS === "web") return;
+
+    const refreshQueue = () => {
+      void refreshMaintenanceNotificationQueue().catch((error: unknown) => {
+        console.error(
+          "Could not refresh maintenance notification schedule",
+          error,
+        );
+      });
+    };
+
+    refreshQueue();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshQueue();
+    });
+
+    return () => subscription.remove();
+  }, [loaded, success]);
 
   useEffect(() => {
     if (!loaded || !success || Platform.OS === "web") return;

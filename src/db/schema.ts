@@ -44,6 +44,10 @@ export const profileRecords = sqliteTable("profile", {
   )
     .notNull()
     .default(4),
+  maintenanceNotificationTime: text("maintenance_notification_time")
+    .notNull()
+    .default("10:00"),
+  maintenanceNotificationNextAt: integer("maintenance_notification_next_at"),
   reminderNotificationsEnabled: integer("reminder_notifications_enabled", {
     mode: "boolean",
   })

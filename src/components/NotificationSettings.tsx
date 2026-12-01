@@ -3,6 +3,7 @@ import { Alert, Platform } from "react-native";
 import { Card } from "@/components/Card";
 import { SelectPicker } from "@/components/SelectPicker";
 import { SwitchToggle } from "@/components/SwitchToggle";
+import { TimePicker } from "@/components/TimePicker";
 import { useTranslation } from "@/languages/useTranslation";
 import {
   useGetProfile,
@@ -17,6 +18,7 @@ export function NotificationSettings() {
   const saveReminderNotifications = useSaveReminderNotificationsEnabled();
   const [enabled, setEnabled] = useState(false);
   const [intervalDays, setIntervalDays] = useState(4);
+  const [time, setTime] = useState("10:00");
   const [reminderNotificationsEnabled, setReminderNotificationsEnabled] =
     useState(true);
 
@@ -24,6 +26,7 @@ export function NotificationSettings() {
     if (!profile) return;
     setEnabled(profile.maintenanceNotificationsEnabled);
     setIntervalDays(profile.maintenanceNotificationIntervalDays);
+    setTime(profile.maintenanceNotificationTime);
     setReminderNotificationsEnabled(profile.reminderNotificationsEnabled);
   }, [profile]);
 
@@ -32,16 +35,19 @@ export function NotificationSettings() {
   const updateSettings = (
     nextEnabled: boolean,
     nextIntervalDays: number,
+    nextTime: string,
     requestPermission = false,
   ) => {
     if (saveSettings.isPending) return;
 
     setEnabled(nextEnabled);
     setIntervalDays(nextIntervalDays);
+    setTime(nextTime);
     saveSettings.mutate(
       {
         enabled: nextEnabled,
         intervalDays: nextIntervalDays,
+        time: nextTime,
         requestPermission,
       },
       {
@@ -57,6 +63,7 @@ export function NotificationSettings() {
         onError: () => {
           setEnabled(profile.maintenanceNotificationsEnabled);
           setIntervalDays(profile.maintenanceNotificationIntervalDays);
+          setTime(profile.maintenanceNotificationTime);
           Alert.alert(
             t("settings.maintenanceNotification"),
             t("settings.maintenanceNotificationError"),
@@ -108,7 +115,7 @@ export function NotificationSettings() {
         label={t("settings.maintenanceNotificationToggle")}
         value={enabled}
         onValueChange={(nextEnabled) =>
-          updateSettings(nextEnabled, intervalDays, nextEnabled)
+          updateSettings(nextEnabled, intervalDays, time, nextEnabled)
         }
       />
       <SelectPicker
@@ -124,7 +131,14 @@ export function NotificationSettings() {
             ),
           };
         })}
-        onValueChange={(value) => updateSettings(enabled, Number(value), false)}
+        onValueChange={(value) =>
+          updateSettings(enabled, Number(value), time, false)
+        }
+      />
+      <TimePicker
+        label={t("settings.maintenanceNotificationTime")}
+        value={time}
+        onChange={(value) => updateSettings(enabled, intervalDays, value)}
       />
     </Card>
   );

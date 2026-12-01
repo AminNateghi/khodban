@@ -20,6 +20,7 @@
     "confirm": "قبول",
     "loading": "صبر کنید...",
     "selectDate": "انتخاب تاریخ",
+    "selectTime": "انتخاب ساعت",
     "required": "اجباری",
     "saved": "ذخیره شد",
     "deleted": "حذف شد",
@@ -32,6 +33,8 @@
     "year": "سال",
     "month": "ماه",
     "day": "روز",
+    "hour": "ساعت",
+    "minute": "دقیقه",
     "days": "روز",
     "chooseLanguage": "انتخاب زبان"
   },
@@ -81,6 +84,7 @@
     "maintenanceNotificationToggle": "یادآوری دوره‌ای نگهداری",
     "maintenanceNotificationInterval": "یادآوری هر",
     "maintenanceNotificationEvery": "{days} روز",
+    "maintenanceNotificationTime": "زمان اعلان",
     "maintenanceNotificationBody": "در چند روز گذشته هیچ‌گونه نگهداری‌ای از خودروی خود انجام نداده‌اید؟",
     "maintenanceNotificationPermissionDenied": "اعلان‌ها غیرفعال هستند. برای دریافت این یادآوری، آن‌ها را در تنظیمات سیستم فعال کنید.",
     "maintenanceNotificationError": "به‌روزرسانی اعلان نگهداری خودرو انجام نشد."

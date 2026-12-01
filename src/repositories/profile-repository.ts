@@ -55,10 +55,12 @@ export function useSaveMaintenanceNotificationSettings() {
     mutationFn: async ({
       enabled,
       intervalDays,
+      time,
       requestPermission = false,
     }: {
       enabled: boolean;
       intervalDays: number;
+      time: string;
       requestPermission?: boolean;
     }) => {
       const previous = await db.query.profileRecords.findFirst({
@@ -70,6 +72,7 @@ export function useSaveMaintenanceNotificationSettings() {
         const notificationPermissionGranted = await syncMaintenanceNotification(
           enabled,
           intervalDays,
+          time,
           requestPermission,
         );
         await db
@@ -78,6 +81,7 @@ export function useSaveMaintenanceNotificationSettings() {
             maintenanceNotificationsEnabled:
               enabled && notificationPermissionGranted,
             maintenanceNotificationIntervalDays: intervalDays,
+            maintenanceNotificationTime: time,
           })
           .where(eq(profileRecords.id, 1));
 
@@ -86,6 +90,7 @@ export function useSaveMaintenanceNotificationSettings() {
         await syncMaintenanceNotification(
           previous.maintenanceNotificationsEnabled,
           previous.maintenanceNotificationIntervalDays,
+          previous.maintenanceNotificationTime,
         );
         throw error;
       }
