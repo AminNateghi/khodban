@@ -91,7 +91,7 @@ export default function RemindersScreen() {
           />
         }
         ListHeaderComponent={
-          !activeVehicle?.sold ? (
+          !activeVehicle?.sold && activeVehicle?.type === "Car" ? (
             <SuggestedServices
               services={services ?? []}
               reminderTypes={reminders.flatMap((reminder) =>
