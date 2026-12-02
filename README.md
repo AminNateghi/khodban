@@ -13,10 +13,11 @@
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/AminNateghi/khodban)
 [![Architecture diagram](https://img.shields.io/badge/Architecture-Diagram-bf81fd)](https://gitdiagram.com/aminnateghi/khodban?utm_source=readme&utm_medium=badge)
 ![GitHub License](https://img.shields.io/github/license/AminNateghi/khodban)
-![ReactNativeExpo](https://img.shields.io/badge/-ReactNative_Expo-404040)&nbsp;
-![TypeScript](https://img.shields.io/badge/-TypeScript-2f74c0)&nbsp;
-![SQLite](https://img.shields.io/badge/-SQLite-3446eb)&nbsp;
-![DrizzleORM](https://img.shields.io/badge/-DrizzleORM-194506)&nbsp;
+![ReactNativeExpo](https://img.shields.io/badge/-ReactNative_Expo-404040?logo=expo)&nbsp;
+![TypeScript](https://img.shields.io/badge/-TypeScript-2f74c0?logo=typescript&logoColor=white)&nbsp;
+![SQLite](https://img.shields.io/badge/-SQLite-3446eb?logo=sqlite)&nbsp;
+![DrizzleORM](https://img.shields.io/badge/-DrizzleORM-194506?logo=drizzle)&nbsp;
+![ReactQuery](https://img.shields.io/badge/-ReactQuery-F47321?logo=reactquery&logoColor=white)&nbsp;
 
 Offline-first React Native app for managing vehicle maintenance.
 No registration, no login, no backend. All data stays on-device in SQLite.
