@@ -21,7 +21,7 @@ import {
   DEFAULT_CURRENCY_SYMBOL,
   DEFAULT_DISTANCE_UNIT,
   DEFAULT_FUEL_UNIT,
-} from "@/constants";
+} from "@/constants/default-values";
 
 export const profileRecords = sqliteTable("profile", {
   id: integer("id").primaryKey(),
@@ -65,11 +65,15 @@ export const vehiclesRecords = sqliteTable("vehicles", {
   purchaseOdometer: integer("purchase_odometer"),
   type: text("type").$type<VehicleType>(),
   fuelType: text("fuel_type").$type<FuelType>().notNull().default("Gasoline"),
+  fuelUnit: text("fuel_unit").default(DEFAULT_FUEL_UNIT),
   capacity: real("capacity"),
+  secondFuel: integer("second_fuel", { mode: "boolean" })
+    .notNull()
+    .default(false),
   secondFuelType: text("second_fuel_type").$type<FuelType>(),
+  secondFuelUnit: text("second_fuel_unit").default(DEFAULT_FUEL_UNIT),
   secondCapacity: real("second_capacity"),
   distanceUnit: text("distance_unit").default(DEFAULT_DISTANCE_UNIT),
-  fuelUnit: text("fuel_unit").default(DEFAULT_FUEL_UNIT),
   currencySymbol: text("currency_symbol").default(DEFAULT_CURRENCY_SYMBOL),
   sold: integer("sold", { mode: "boolean" }).notNull().default(false),
   soldDate: integer("sold_date", { mode: "timestamp" }),

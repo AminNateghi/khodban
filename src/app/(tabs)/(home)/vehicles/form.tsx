@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { View } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
@@ -12,7 +12,6 @@ import {
   DEFAULT_DISTANCE_UNIT,
   DEFAULT_FUEL_UNIT,
   GlobalStyles,
-  ReportStyles,
 } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
 import {
@@ -54,37 +53,44 @@ const defaultValues: VehicleFormData = {
   soldOdometer: undefined,
   type: undefined,
   fuelType: undefined,
-  secondFuelType: undefined,
   capacity: undefined,
+  secondFuel: false,
   secondCapacity: undefined,
+  secondFuelType: undefined,
+  secondFuelUnit: undefined,
   distanceUnit: DEFAULT_DISTANCE_UNIT,
   fuelUnit: DEFAULT_FUEL_UNIT,
   currencySymbol: DEFAULT_CURRENCY_SYMBOL,
 };
 
-function optionalNumber(value: string): number | null {
-  if (!value.trim()) return null;
-  const parsed = Number(value);
+function optionalNumber(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  if (!text) return null;
+  const parsed = Number(text);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
 export default function VehicleFormScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
-  const [id] = useState<number>(Number(params.id));
+  const params = useLocalSearchParams<{ id?: string }>();
+  const parsedId = Number(params.id);
+  const id = Number.isFinite(parsedId) && parsedId > 0 ? parsedId : null;
   const navigation = useNavigation();
   const { t, isRTL, tString } = useTranslation();
-  const isEditMode = !!id;
+  const isEditMode = id !== null;
 
   const { mutate: updateVehicle, isPending: isPendingUpdate } =
-    useUpdateVehicle(id);
+    useUpdateVehicle(id ?? 0);
   const { mutate: createVehicle, isPending: isPendingCreate } =
     useCreateVehicle();
-  const { data } = useGetVehicle(isEditMode ? Number(id) : null);
+  const { data } = useGetVehicle(id);
 
   const schema = vehicleSchema(t);
   const {
     control,
     reset,
+    getValues,
+    setValue,
     handleSubmit,
     watch,
     formState: { errors },
@@ -123,32 +129,34 @@ export default function VehicleFormScreen() {
   }, [id, reset]);
 
   useEffect(() => {
-    if (!data || !id) {
+    if (!data || id === null) {
       return;
     }
 
     reset({
-      capacity: data.capacity?.toString() ?? "",
+      capacity: data.capacity ?? undefined,
       customName: data.customName,
       fuelType: data.fuelType ?? undefined,
+      fuelUnit: data.fuelUnit ?? DEFAULT_FUEL_UNIT,
+      secondFuel: data.secondFuel,
       secondFuelType: data.secondFuelType ?? undefined,
-      secondCapacity: data.secondCapacity?.toString() ?? "",
+      secondFuelUnit: data.secondFuelUnit ?? data.fuelUnit ?? DEFAULT_FUEL_UNIT,
+      secondCapacity: data.secondCapacity ?? undefined,
       makeModel: data.makeModel ?? "",
       purchaseDate: data.purchaseDate
         ? new Date(data.purchaseDate).toISOString()
         : undefined,
-      purchaseOdometer: data.purchaseOdometer?.toString() ?? "",
-      purchasePrice: data.purchasePrice?.toString() ?? "",
+      purchaseOdometer: data.purchaseOdometer ?? undefined,
+      purchasePrice: data.purchasePrice ?? undefined,
       sold: data.sold,
       soldDate: data.soldDate
         ? new Date(data.soldDate).toISOString()
         : undefined,
-      soldPrice: data.soldPrice?.toString() ?? "",
-      soldOdometer: data.soldOdometer?.toString() ?? "",
+      soldPrice: data.soldPrice ?? undefined,
+      soldOdometer: data.soldOdometer ?? undefined,
       type: data.type ?? undefined,
-      year: data.year?.toString() ?? "",
+      year: data.year ?? undefined,
       distanceUnit: data.distanceUnit ?? DEFAULT_DISTANCE_UNIT,
-      fuelUnit: data.fuelUnit ?? DEFAULT_FUEL_UNIT,
       currencySymbol: data.currencySymbol ?? DEFAULT_CURRENCY_SYMBOL,
     });
   }, [data, id, reset]);
@@ -164,7 +172,7 @@ export default function VehicleFormScreen() {
 
   const handleSave = (formData: VehicleFormData) => {
     const vehicle: VehicleInsert = {
-      capacity: optionalNumber(String(formData.capacity)),
+      capacity: optionalNumber(formData.capacity),
       customName: formData.customName.trim(),
       currencySymbol: formData.currencySymbol,
       distanceUnit: formData.distanceUnit,
@@ -174,23 +182,27 @@ export default function VehicleFormScreen() {
       purchaseDate: formData.purchaseDate
         ? new Date(formData.purchaseDate)
         : null,
-      purchaseOdometer: optionalNumber(String(formData.purchaseOdometer)),
-      purchasePrice: optionalNumber(String(formData.purchasePrice)),
+      purchaseOdometer: optionalNumber(formData.purchaseOdometer),
+      purchasePrice: optionalNumber(formData.purchasePrice),
       sold: formData.sold,
       soldDate:
         formData.sold && formData.soldDate ? new Date(formData.soldDate) : null,
-      soldPrice: formData.sold
-        ? optionalNumber(String(formData.soldPrice))
-        : null,
+      soldPrice: formData.sold ? optionalNumber(formData.soldPrice) : null,
       soldOdometer: formData.sold
-        ? optionalNumber(String(formData.soldOdometer))
+        ? optionalNumber(formData.soldOdometer)
         : null,
-      secondCapacity: optionalNumber(String(formData.secondCapacity)),
-      secondFuelType: formData.secondFuelType
-        ? (formData.secondFuelType as FuelType)
+      secondFuel: formData.secondFuel,
+      secondCapacity: formData.secondFuel
+        ? optionalNumber(formData.secondCapacity)
+        : null,
+      secondFuelType: formData.secondFuel
+        ? ((formData.secondFuelType as FuelType) ?? null)
+        : null,
+      secondFuelUnit: formData.secondFuel
+        ? (formData.secondFuelUnit ?? formData.fuelUnit ?? DEFAULT_FUEL_UNIT)
         : null,
       type: (formData.type as VehicleType) ?? null,
-      year: optionalNumber(String(formData.year)),
+      year: optionalNumber(formData.year),
     };
 
     const callbacks = {
@@ -198,17 +210,29 @@ export default function VehicleFormScreen() {
       onError: () => Toast({ text: t("vehicles.saveFailed"), type: "error" }),
     };
 
-    if (id) {
+    if (id !== null) {
       updateVehicle(vehicle, callbacks);
     } else {
       createVehicle(vehicle, callbacks);
     }
   };
 
-  const fuelType = watch("fuelType") as FuelType | undefined;
-  const secondFuelType = watch("secondFuelType") as FuelType | undefined;
+  const isSecondFuel = watch("secondFuel");
   const isSold = watch("sold");
   const currencySymbol = tString(`currencySymbol.${watch("currencySymbol")}`);
+
+  useEffect(() => {
+    if (isSecondFuel) {
+      if (!getValues("secondFuelUnit")) {
+        setValue("secondFuelUnit", getValues("fuelUnit") ?? DEFAULT_FUEL_UNIT);
+      }
+      return;
+    }
+
+    setValue("secondFuelType", undefined);
+    setValue("secondFuelUnit", undefined);
+    setValue("secondCapacity", undefined);
+  }, [isSecondFuel, getValues, setValue]);
 
   return (
     <KeyboardAwareScrollView
@@ -315,145 +339,171 @@ export default function VehicleFormScreen() {
         )}
       />
 
-      <Controller
-        control={control}
-        name="sold"
-        render={({ field: { value, onChange } }) => (
-          <SwitchToggle
-            label={t("vehicles.sold")}
-            value={value}
-            onValueChange={onChange}
-          />
-        )}
-      />
-
-      {isSold && (
-        <>
-          <Controller
-            control={control}
-            name="soldDate"
-            render={({ field: { value, onChange } }) => (
-              <DatePicker
-                label={t("vehicles.soldDate")}
-                value={value ? new Date(value).toISOString() : null}
-                onChange={onChange}
-                error={errors.soldDate?.message}
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="soldPrice"
-            render={({ field: { value, onChange } }) => (
-              <Input
-                label={t("vehicles.soldPrice")}
-                value={value?.toString() ?? ""}
-                onChangeText={onChange}
-                keyboardType="decimal-pad"
-                style={{ direction: "ltr" }}
-                startElement={<Text>{currencySymbol}</Text>}
-                error={errors.soldPrice?.message}
-                help={isRTL ? numberToPersianWord(Number(soldPrice)) : ""}
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="soldOdometer"
-            render={({ field: { value, onChange } }) => (
-              <Input
-                label={t("vehicles.soldOdometer")}
-                value={value?.toString() ?? ""}
-                onChangeText={onChange}
-                keyboardType="number-pad"
-                style={{ direction: "ltr" }}
-                error={errors.soldOdometer?.message}
-              />
-            )}
-          />
-        </>
-      )}
-
-      <View style={ReportStyles.row}>
+      <Card title={t("vehicles.hasCarBeenSold")}>
         <Controller
           control={control}
-          name="fuelType"
+          name="sold"
           render={({ field: { value, onChange } }) => (
-            <View style={{ flex: 1 }}>
-              <SelectPicker
-                label={t("vehicles.fuelType")}
-                value={value?.toString() ?? ""}
-                options={vehicleFuelTypeOptions(t)}
-                onValueChange={onChange}
-              />
-            </View>
+            <SwitchToggle
+              label={t("vehicles.sold")}
+              value={value}
+              onValueChange={onChange}
+            />
           )}
         />
 
-        <Controller
-          control={control}
-          name="capacity"
-          render={({ field: { value, onChange } }) => (
-            <View style={{ flex: 1 }}>
-              <Input
-                label={
-                  fuelType === "Electric"
-                    ? t("vehicles.batteryCapacity")
-                    : fuelType === "CNG/LPG"
-                      ? t("vehicles.cngCapacity")
-                      : t("vehicles.fuelCapacity")
-                }
-                value={value?.toString() ?? ""}
-                onChangeText={onChange}
-                keyboardType="decimal-pad"
-                style={{ direction: "ltr" }}
-              />
-            </View>
-          )}
-        />
-      </View>
-
-      <Card title={t("vehicles.secondFuelSource")} style={{ marginBottom: 15 }}>
-        <View style={ReportStyles.row}>
-          <Controller
-            control={control}
-            name="secondFuelType"
-            render={({ field: { value, onChange } }) => (
-              <View style={{ flex: 1 }}>
-                <SelectPicker
-                  label={t("vehicles.fuelType")}
-                  value={value?.toString() ?? ""}
-                  options={vehicleFuelTypeOptions(t)}
-                  onValueChange={onChange}
+        {isSold && (
+          <>
+            <Controller
+              control={control}
+              name="soldDate"
+              render={({ field: { value, onChange } }) => (
+                <DatePicker
+                  label={t("vehicles.soldDate")}
+                  value={value ? new Date(value).toISOString() : null}
+                  onChange={onChange}
+                  error={errors.soldDate?.message}
                 />
-              </View>
-            )}
-          />
+              )}
+            />
 
-          <Controller
-            control={control}
-            name="secondCapacity"
-            render={({ field: { value, onChange } }) => (
-              <View style={{ flex: 1 }}>
+            <Controller
+              control={control}
+              name="soldPrice"
+              render={({ field: { value, onChange } }) => (
                 <Input
-                  label={
-                    secondFuelType === "Electric"
-                      ? t("vehicles.batteryCapacity")
-                      : secondFuelType === "CNG/LPG"
-                        ? t("vehicles.cngCapacity")
-                        : t("vehicles.fuelCapacity")
-                  }
+                  label={t("vehicles.soldPrice")}
                   value={value?.toString() ?? ""}
                   onChangeText={onChange}
                   keyboardType="decimal-pad"
                   style={{ direction: "ltr" }}
+                  startElement={<Text>{currencySymbol}</Text>}
+                  error={errors.soldPrice?.message}
+                  help={isRTL ? numberToPersianWord(Number(soldPrice)) : ""}
                 />
-              </View>
-            )}
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="soldOdometer"
+              render={({ field: { value, onChange } }) => (
+                <Input
+                  label={t("vehicles.soldOdometer")}
+                  value={value?.toString() ?? ""}
+                  onChangeText={onChange}
+                  keyboardType="number-pad"
+                  style={{ direction: "ltr" }}
+                  error={errors.soldOdometer?.message}
+                />
+              )}
+            />
+          </>
+        )}
+      </Card>
+
+      <Controller
+        control={control}
+        name="fuelType"
+        render={({ field: { value, onChange } }) => (
+          <View style={{ flex: 1 }}>
+            <SelectPicker
+              label={t("vehicles.fuelType")}
+              value={value?.toString() ?? ""}
+              options={vehicleFuelTypeOptions(t)}
+              onValueChange={onChange}
+            />
+          </View>
+        )}
+      />
+      <Controller
+        control={control}
+        name="fuelUnit"
+        render={({ field: { value, onChange } }) => (
+          <SelectPicker
+            label={t("settings.fuelUnit")}
+            value={value}
+            options={fuelUnitOptions(t)}
+            onValueChange={onChange}
+            error={errors.fuelUnit?.message}
           />
-        </View>
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="capacity"
+        render={({ field: { value, onChange } }) => (
+          <Input
+            label={t("vehicles.fuelCapacity")}
+            value={value?.toString() ?? ""}
+            onChangeText={onChange}
+            keyboardType="decimal-pad"
+            style={{ direction: "ltr" }}
+          />
+        )}
+      />
+
+      <Card title={t("vehicles.secondFuelSource")} style={{ marginBottom: 15 }}>
+        <Controller
+          control={control}
+          name="secondFuel"
+          render={({ field: { value, onChange } }) => (
+            <SwitchToggle
+              label={t("vehicles.secondFuel")}
+              value={value}
+              onValueChange={onChange}
+            />
+          )}
+        />
+
+        {isSecondFuel && (
+          <>
+            <Controller
+              control={control}
+              name="secondFuelType"
+              render={({ field: { value, onChange } }) => (
+                <View style={{ flex: 1 }}>
+                  <SelectPicker
+                    label={t("vehicles.fuelType")}
+                    value={value?.toString() ?? ""}
+                    options={vehicleFuelTypeOptions(t)}
+                    onValueChange={onChange}
+                  />
+                </View>
+              )}
+            />
+            <Controller
+              control={control}
+              name="secondFuelUnit"
+              render={({ field: { value, onChange } }) => (
+                <SelectPicker
+                  label={t("settings.fuelUnit")}
+                  value={value ?? ""}
+                  options={fuelUnitOptions(t)}
+                  onValueChange={onChange}
+                  error={errors.secondFuelUnit?.message}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="secondCapacity"
+              render={({ field: { value, onChange } }) => (
+                <View>
+                  <Input
+                    label={t("vehicles.fuelCapacity")}
+                    value={value?.toString() ?? ""}
+                    onChangeText={onChange}
+                    keyboardType="decimal-pad"
+                    style={{ direction: "ltr" }}
+                  />
+                </View>
+              )}
+            />
+          </>
+        )}
       </Card>
 
       <Card title={t("vehicles.settings")}>
@@ -467,20 +517,6 @@ export default function VehicleFormScreen() {
               options={distanceUnitOptions(t)}
               onValueChange={onChange}
               error={errors.distanceUnit?.message}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="fuelUnit"
-          render={({ field: { value, onChange } }) => (
-            <SelectPicker
-              label={t("settings.fuelUnit")}
-              value={value}
-              options={fuelUnitOptions(t)}
-              onValueChange={onChange}
-              error={errors.fuelUnit?.message}
             />
           )}
         />
@@ -502,12 +538,12 @@ export default function VehicleFormScreen() {
 
       <View style={GlobalStyles.buttonColumn}>
         <Button
-          title={id ? t("common.update") : t("common.save")}
+          title={id !== null ? t("common.update") : t("common.save")}
           onPress={handleSubmit(handleSave)}
           loading={isPendingUpdate || isPendingCreate}
           style={{ flex: 1 }}
         />
-        {isEditMode && (
+        {id !== null && (
           <VehicleDeletionModal
             editingId={id}
             onConfirm={() => handleClose()}

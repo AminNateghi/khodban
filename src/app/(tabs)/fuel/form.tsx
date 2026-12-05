@@ -142,13 +142,15 @@ export default function FuelForm() {
       ? {
           quantity: t("fuel.quantityKilograms"),
           price: t("fuel.pricePerKilogram"),
-          helpLabel: t("fuelUnit.faKilogram"),
+          helpLabel: isRTL ? t("fuelUnit.faKilogram") : t("fuelUnit.Kilogram"),
         }
       : selectedFuelType === "Electric" || selectedFuelType === "Hybrid"
         ? {
             quantity: t("fuel.quantityWatts"),
             price: t("fuel.pricePerWatt"),
-            helpLabel: t("fuelUnit.faKilowatt"),
+            helpLabel: isRTL
+              ? t("fuelUnit.faKilowatt")
+              : t("fuelUnit.Kilowatt"),
           }
         : selectedFuelType === "Other"
           ? {
@@ -159,7 +161,7 @@ export default function FuelForm() {
           : {
               quantity: t("fuel.quantityLiters"),
               price: t("fuel.pricePerLiter"),
-              helpLabel: t("fuelUnit.faLiters"),
+              helpLabel: isRTL ? t("fuelUnit.faLiters") : t("fuelUnit.Liters"),
             };
 
   const [lastEdited, setLastEdited] = useState<FuelAmountField | null>(null);

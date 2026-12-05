@@ -14,10 +14,11 @@ import { FloatButton } from "@/components/FloatButton";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { useLayoutEffect } from "react";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
-import { FuelTank, FuelType } from "@/types/interfaces";
+import type { FuelTank } from "@/types/interfaces";
 
 export default function FuelScreen() {
-  const { t, isRTL, currencySymbol, distanceUnit, fuelUnit } = useTranslation();
+  const { t, tString, isRTL, currencySymbol, distanceUnit, fuelUnit } =
+    useTranslation();
   const navigateOnce = useNavigationGuard();
   const navigation = useNavigation();
 
@@ -42,18 +43,10 @@ export default function FuelScreen() {
   });
 
   const fuelLabel = (fuelTank: FuelTank) => {
-    let result = t("fuelUnit.faLiters");
-    const selectedFuelType =
+    const result =
       fuelTank === "Second"
-        ? (activeVehicle?.secondFuelType ?? activeVehicle?.fuelType)
-        : activeVehicle?.fuelType;
-
-    if (selectedFuelType === "CNG/LPG") result = t("fuelUnit.faKilogram");
-
-    if (selectedFuelType === "Electric" || selectedFuelType === "Hybrid")
-      result = t("fuelUnit.faKilowatt");
-
-    if (selectedFuelType === "Other") result = t("fuel.unit");
+        ? tString(`fuelUnit.${activeVehicle?.secondFuelUnit}`)
+        : tString(`fuelUnit.${activeVehicle?.fuelUnit}`);
 
     return result;
   };

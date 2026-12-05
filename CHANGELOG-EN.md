@@ -1,3 +1,7 @@
+# v2.1.1
+
+- Fixed Some Error on Second Tank
+
 # v2.1.0
 
 - Add Notification Settings

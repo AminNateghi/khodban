@@ -19,6 +19,7 @@ import m0014 from './0014_fuel_tank_selection.sql';
 import m0015 from './0015_maintenance_notifications.sql';
 import m0016 from './0016_reminder_notification_setting.sql';
 import m0017 from './0017_maintenance_notification_time.sql';
+import m0018 from './0018_nice_franklin_storm.sql';
 
   export default {
     journal,
@@ -40,7 +41,8 @@ m0013,
 m0014,
 m0015,
 m0016,
-m0017
+m0017,
+m0018
     }
   }
   
