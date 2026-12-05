@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo } from "react";
 import { SectionList, StyleSheet, View } from "react-native";
 import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
   BanknoteIcon,
   FuelIcon,
   WrenchIcon,
@@ -21,6 +23,7 @@ import { getExpenseTypeTitle, getServiceTypeTitle } from "@/types/interfaces";
 import type { ExpenseDto, FuelDto, ServiceDto } from "@/types/interfaces";
 import { calendarMonthKey, monthYearFormat } from "@/utils/date-format";
 import { numberFormat } from "@/utils/number-format";
+import { IconButton } from "@/components/IconButton";
 
 type TimelineRecord = {
   id: number;
@@ -72,10 +75,20 @@ export default function TimelineScreen() {
       title: t("menus.timeline"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () =>
+        isRTL ? (
+          <></>
+        ) : (
+          <IconButton icon={<ArrowLeftIcon />} onPress={() => router.back()} />
+        ),
+      headerRight: () =>
+        isRTL ? (
+          <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
+        ) : (
+          <></>
+        ),
     });
-  }, [navigation, t]);
+  }, [navigation, t, isRTL]);
 
   const sections = useMemo(() => {
     const records: TimelineRecord[] = [

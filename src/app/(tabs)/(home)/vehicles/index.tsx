@@ -1,4 +1,9 @@
-import { PlusIcon, WrenchIcon } from "lucide-react-native";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  PlusIcon,
+  WrenchIcon,
+} from "lucide-react-native";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Theme } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
@@ -10,6 +15,7 @@ import { useVehicles } from "@/repositories/vehicle-repository";
 import { VehicleRecordCard } from "@/components/VehicleRecordCard";
 import { useGetProfile } from "@/repositories/profile-repository";
 import { useLayoutEffect } from "react";
+import { IconButton } from "@/components/IconButton";
 
 export default function VehiclesScreen() {
   const { t, isRTL } = useTranslation();
@@ -28,10 +34,20 @@ export default function VehiclesScreen() {
       title: t("menus.vehicles"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () =>
+        isRTL ? (
+          <></>
+        ) : (
+          <IconButton icon={<ArrowLeftIcon />} onPress={() => router.back()} />
+        ),
+      headerRight: () =>
+        isRTL ? (
+          <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
+        ) : (
+          <></>
+        ),
     });
-  }, [navigation, t]);
+  }, [navigation, t, isRTL]);
 
   return (
     <View style={[styles.wrapper, isRTL && { direction: "rtl" }]}>
