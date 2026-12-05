@@ -129,7 +129,7 @@ export function MultiSelectPicker({
 
             <View style={{ padding: 10 }}>
               <Button
-                variant="subtle"
+                variant="solid"
                 title={t("common.ok")}
                 onPress={() => setVisible(false)}
               />
