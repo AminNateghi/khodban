@@ -1,7 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { tripsRecords } from "@/db/schema";
+import { tripPointsRecords, tripsRecords, vehiclesRecords } from "@/db/schema";
+import type { TripDto } from "@/types/interfaces";
+import {
+  displayDistanceToMeters,
+  isMilesDistanceUnit,
+} from "@/utils/trip-format";
 import { queryClient } from "@/utils/query-client";
 import { getActiveVehicleId, useActiveVehicleId } from "./active-vehicle";
 
@@ -48,6 +53,87 @@ export function useTrip(id: number | null) {
       );
     },
     enabled: id !== null && vehicleId !== undefined,
+  });
+}
+
+export function useUpdateTrip() {
+  const { data: vehicleId } = useActiveVehicleId();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      ...values
+    }: {
+      id: number;
+    } & Pick<TripDto, "startOdometer" | "endOdometer" | "note">) => {
+      const activeVehicleId = vehicleId ?? (await getActiveVehicleId());
+      const trip = await db.query.tripsRecords.findFirst({
+        where: and(
+          eq(tripsRecords.id, id),
+          eq(tripsRecords.vehicleId, activeVehicleId),
+          eq(tripsRecords.status, "completed"),
+        ),
+      });
+
+      if (!trip) {
+        throw new Error("Completed trip not found");
+      }
+
+      const { startOdometer, endOdometer } = values;
+      if (
+        (startOdometer !== null &&
+          (!Number.isSafeInteger(startOdometer) || startOdometer < 0)) ||
+        (endOdometer !== null &&
+          (!Number.isSafeInteger(endOdometer) || endOdometer < 0)) ||
+        (startOdometer !== null &&
+          endOdometer !== null &&
+          endOdometer < startOdometer)
+      ) {
+        throw new Error("Invalid trip odometer readings");
+      }
+
+      let distanceMeters: number;
+      if (startOdometer !== null && endOdometer !== null) {
+        const vehicle = await db.query.vehiclesRecords.findFirst({
+          where: eq(vehiclesRecords.id, trip.vehicleId),
+        });
+        distanceMeters = displayDistanceToMeters(
+          endOdometer - startOdometer,
+          isMilesDistanceUnit(vehicle?.distanceUnit),
+        );
+      } else {
+        const [aggregate] = await db
+          .select({
+            distanceMeters: sql<number>`coalesce(sum(${tripPointsRecords.distanceFromPreviousMeters}), 0)`,
+          })
+          .from(tripPointsRecords)
+          .where(eq(tripPointsRecords.tripId, trip.id));
+        distanceMeters = Number(aggregate?.distanceMeters ?? 0);
+      }
+
+      return db
+        .update(tripsRecords)
+        .set({
+          ...values,
+          note: values.note?.trim() || null,
+          distanceMeters,
+          averageSpeedMps:
+            trip.durationSeconds > 0
+              ? distanceMeters / trip.durationSeconds
+              : 0,
+        })
+        .where(
+          and(
+            eq(tripsRecords.id, id),
+            eq(tripsRecords.vehicleId, activeVehicleId),
+            eq(tripsRecords.status, "completed"),
+          ),
+        );
+    },
+    onSuccess: (_result, { id }) => {
+      queryClient.invalidateQueries({ queryKey: tripQueryKey.list });
+      queryClient.invalidateQueries({ queryKey: tripQueryKey.byId(id) });
+    },
   });
 }
 

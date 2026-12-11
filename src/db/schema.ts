@@ -95,6 +95,7 @@ export const tripsRecords = sqliteTable(
     endedAt: integer("ended_at", { mode: "timestamp" }),
     startOdometer: integer("start_odometer"),
     endOdometer: integer("end_odometer"),
+    note: text("note"),
     status: text("status").$type<TripStatus>().notNull().default("active"),
     distanceMeters: real("distance_meters").notNull().default(0),
     durationSeconds: integer("duration_seconds").notNull().default(0),

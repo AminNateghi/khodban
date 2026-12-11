@@ -1,5 +1,6 @@
-# v2.1.1
+# v2.2.0
 
+- Add Trips with GPS
 - Fixed Some Error on Second Tank
 
 # v2.1.0

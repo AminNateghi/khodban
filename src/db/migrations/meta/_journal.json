@@ -148,6 +148,13 @@
       "when": 1796961224676,
       "tag": "0020_graceful_triton",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796972600096,
+      "tag": "0021_lumpy_ikaris",
+      "breakpoints": true
     }
   ]
 }

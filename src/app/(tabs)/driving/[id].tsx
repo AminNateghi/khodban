@@ -11,11 +11,16 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { Button } from "@/components/Button";
 import { ConfirmationDialog } from "@/components/ConfirmationDialog";
 import { Toast } from "@/components/CustomToast";
+import { Input } from "@/components/Input";
 import { Text } from "@/components/Text";
-import { GlobalStyles, ReportStyles, Theme } from "@/constants";
+import { GlobalStyles, Theme } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
-import { useDeleteTrip, useTrip } from "@/repositories/trip-repository";
+import {
+  useDeleteTrip,
+  useTrip,
+  useUpdateTrip,
+} from "@/repositories/trip-repository";
 import {
   formatTripDateTime,
   formatTripDistance,
@@ -25,9 +30,18 @@ import {
   isMilesDistanceUnit,
   speedUnitLabel,
 } from "@/utils/trip-format";
+import { convertPersianNumberToEnglish } from "@/utils/number-format";
 import { exportTripToCsv } from "@/utils/trip-export";
 import { DoubleLabel } from "@/components/DoubleLabel";
 import { IconButton } from "@/components/IconButton";
+
+function parseOdometer(value: string): number | null | undefined {
+  const normalized = convertPersianNumberToEnglish(value.trim());
+  if (normalized === "") return null;
+
+  const reading = /^\d+$/.test(normalized) ? Number(normalized) : Number.NaN;
+  return Number.isSafeInteger(reading) ? reading : undefined;
+}
 
 export default function TripDetailsScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -38,8 +52,14 @@ export default function TripDetailsScreen() {
   const { data: vehicle } = useActiveVehicle();
   const { data: trip, isError, isLoading, refetch } = useTrip(tripId);
   const { mutateAsync: deleteTrip, isPending: isDeleting } = useDeleteTrip();
+  const { mutateAsync: updateTrip, isPending: isUpdating } = useUpdateTrip();
   const [isSharing, setIsSharing] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [startOdometerDraft, setStartOdometerDraft] = useState("");
+  const [endOdometerDraft, setEndOdometerDraft] = useState("");
+  const [noteDraft, setNoteDraft] = useState("");
+  const [invalidReadings, setInvalidReadings] = useState(false);
   const useMiles = isMilesDistanceUnit(vehicle?.distanceUnit);
   const speedUnit = speedUnitLabel(useMiles);
 
@@ -90,6 +110,51 @@ export default function TripDetailsScreen() {
       Toast({ text: t("driving.deleteFailed"), type: "error" });
     } finally {
       setDeleteVisible(false);
+    }
+  };
+
+  const startEditing = () => {
+    if (!trip) return;
+    setStartOdometerDraft(
+      trip.startOdometer === null ? "" : String(trip.startOdometer),
+    );
+    setEndOdometerDraft(
+      trip.endOdometer === null ? "" : String(trip.endOdometer),
+    );
+    setNoteDraft(trip.note ?? "");
+    setInvalidReadings(false);
+    setIsEditing(true);
+  };
+
+  const handleUpdate = async () => {
+    if (!trip) return;
+
+    const startOdometer = parseOdometer(startOdometerDraft);
+    const endOdometer = parseOdometer(endOdometerDraft);
+    if (
+      startOdometer === undefined ||
+      endOdometer === undefined ||
+      (startOdometer !== null &&
+        endOdometer !== null &&
+        endOdometer < startOdometer)
+    ) {
+      setInvalidReadings(true);
+      return;
+    }
+
+    setInvalidReadings(false);
+    try {
+      await updateTrip({
+        id: trip.id,
+        startOdometer,
+        endOdometer,
+        note: noteDraft.trim() || null,
+      });
+      setIsEditing(false);
+      Toast({ text: t("driving.tripUpdated"), type: "success" });
+    } catch (error) {
+      console.error("Could not update trip", error);
+      Toast({ text: t("driving.tripUpdateFailed"), type: "error" });
     }
   };
 
@@ -197,30 +262,77 @@ export default function TripDetailsScreen() {
         })}
       </View>
 
-      {(trip.startOdometer !== null || trip.endOdometer !== null) && (
+      {isEditing ? (
         <View style={styles.odometerCard}>
-          {trip.startOdometer !== null && (
-            <View style={styles.odometerRow}>
-              <Text style={styles.odometerLabel}>
-                {t("driving.startOdometer")}
-              </Text>
-              <Text style={styles.odometerValue}>
-                {formatTripNumber(trip.startOdometer, isRTL)} {distanceUnit}
-              </Text>
-            </View>
-          )}
-          {trip.endOdometer !== null && (
-            <View style={styles.odometerRow}>
-              <Text style={styles.odometerLabel}>
-                {t("driving.finalOdometer")}
-              </Text>
-              <Text style={styles.odometerValue}>
-                {formatTripNumber(trip.endOdometer, isRTL)} {distanceUnit}
-              </Text>
-            </View>
-          )}
+          <Input
+            label={t("driving.startOdometer")}
+            value={startOdometerDraft}
+            keyboardType="number-pad"
+            maxLength={15}
+            onChangeText={(value) => {
+              setInvalidReadings(false);
+              setStartOdometerDraft(value);
+            }}
+          />
+          <Input
+            label={t("driving.finalOdometer")}
+            value={endOdometerDraft}
+            keyboardType="number-pad"
+            maxLength={15}
+            error={
+              invalidReadings ? t("driving.invalidTripOdometer") : undefined
+            }
+            onChangeText={(value) => {
+              setInvalidReadings(false);
+              setEndOdometerDraft(value);
+            }}
+          />
+        </View>
+      ) : (
+        <View style={styles.odometerCard}>
+          <View style={styles.odometerRow}>
+            <Text style={styles.odometerLabel}>
+              {t("driving.startOdometer")}
+            </Text>
+            <Text style={styles.odometerValue}>
+              {trip.startOdometer === null
+                ? "—"
+                : `${formatTripNumber(trip.startOdometer, isRTL)} ${distanceUnit}`}
+            </Text>
+          </View>
+          <View style={styles.odometerRow}>
+            <Text style={styles.odometerLabel}>
+              {t("driving.finalOdometer")}
+            </Text>
+            <Text style={styles.odometerValue}>
+              {trip.endOdometer === null
+                ? "—"
+                : `${formatTripNumber(trip.endOdometer, isRTL)} ${distanceUnit}`}
+            </Text>
+          </View>
         </View>
       )}
+
+      <View style={styles.noteCard}>
+        {isEditing ? (
+          <Input
+            label={t("driving.tripDescription")}
+            value={noteDraft}
+            onChangeText={setNoteDraft}
+            placeholder={t("driving.tripDescriptionPlaceholder")}
+            multiline
+            maxLength={2000}
+            style={[styles.noteInput, isRTL && GlobalStyles.rtl]}
+          />
+        ) : (
+          <>
+            <Text style={styles.noteLabel}>{t("driving.tripDescription")}</Text>
+            <Text style={styles.noteValue}>
+              {trip.note || t("driving.tripDescriptionEmpty")}
+            </Text>
+          </>
+        )}
+      </View>
 
       <View style={styles.secondaryStats}>
         <View style={styles.secondaryItem}>
@@ -237,24 +349,52 @@ export default function TripDetailsScreen() {
         </View>
       </View>
 
-      <View style={styles.actions}>
-        <Button
-          title={t("driving.shareTrip")}
-          onPress={() => void handleShare()}
-          loading={isSharing}
-          disabled={isDeleting}
-          variant="subtle"
-          style={styles.actionButton}
-        />
-        <Button
-          title={t("driving.deleteTrip")}
-          variant="subtle"
-          color="red"
-          onPress={() => setDeleteVisible(true)}
-          disabled={isSharing || isDeleting}
-          style={styles.actionButton}
-        />
-      </View>
+      {isEditing ? (
+        <View style={styles.actions}>
+          <Button
+            title={t("common.save")}
+            onPress={() => void handleUpdate()}
+            loading={isUpdating}
+            disabled={isSharing || isDeleting}
+            style={styles.actionButton}
+          />
+          <Button
+            title={t("common.cancel")}
+            variant="subtle"
+            onPress={() => {
+              setInvalidReadings(false);
+              setIsEditing(false);
+            }}
+            disabled={isUpdating}
+            style={styles.actionButton}
+          />
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          <Button
+            title={t("driving.editTrip")}
+            onPress={startEditing}
+            variant="subtle"
+            style={styles.actionButton}
+          />
+          <Button
+            title={t("driving.shareTrip")}
+            onPress={() => void handleShare()}
+            loading={isSharing}
+            disabled={isDeleting}
+            variant="subtle"
+            style={styles.actionButton}
+          />
+          <Button
+            title={t("driving.deleteTrip")}
+            variant="subtle"
+            color="red"
+            onPress={() => setDeleteVisible(true)}
+            disabled={isSharing || isDeleting}
+            style={styles.actionButton}
+          />
+        </View>
+      )}
       <ConfirmationDialog
         visible={deleteVisible}
         message={t("driving.confirmDeleteTrip")}
@@ -329,6 +469,25 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     gap: 10,
+  },
+  noteCard: {
+    backgroundColor: Theme.surface,
+    borderRadius: 16,
+    padding: 14,
+    gap: 8,
+  },
+  noteLabel: {
+    fontSize: 12,
+    color: Theme.textSecondary,
+  },
+  noteValue: {
+    fontSize: 14,
+    color: Theme.text,
+  },
+  noteInput: {
+    minHeight: 96,
+    textAlignVertical: "top",
+    paddingTop: 10,
   },
   odometerRow: {
     flexDirection: "row",

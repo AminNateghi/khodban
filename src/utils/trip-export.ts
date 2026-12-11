@@ -49,6 +49,7 @@ export async function exportTripToCsv(
     csvRow(["ended_at", trip.endedAt?.toISOString() ?? ""]),
     csvRow(["start_odometer", trip.startOdometer ?? ""]),
     csvRow(["end_odometer", trip.endOdometer ?? ""]),
+    csvRow(["note", trip.note ?? ""]),
     csvRow(["duration_seconds", trip.durationSeconds]),
     csvRow(["distance_meters", trip.distanceMeters.toFixed(2)]),
     csvRow(["average_speed_mps", trip.averageSpeedMps.toFixed(3)]),
