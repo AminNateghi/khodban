@@ -15,6 +15,13 @@ export function convertEnglishNumberToPersian(input: string) {
   });
 }
 
+export function convertPersianNumberToEnglish(input: string) {
+  return input.replace(/[۰-۹٠-٩]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+}
+
 const ONES = [
   "",
   "یک",

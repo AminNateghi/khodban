@@ -25,6 +25,7 @@ export const Theme = {
   purple: "#3c3c79",
   blue: "#007AFF",
   green: "#16a34a",
+  road: "#713B4B",
 
   strongAmbZer: "#F59E0B",
   orange: "#ea580c",

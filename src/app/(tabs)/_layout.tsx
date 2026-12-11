@@ -4,6 +4,7 @@ import {
   CarFrontIcon,
   FuelIcon,
   LayoutDashboardIcon,
+  RoadIcon,
   TimerIcon,
   WrenchIcon,
 } from "lucide-react-native";
@@ -135,7 +136,7 @@ export default function TabLayout() {
         options={{
           title: t("menus.driving"),
           tabBarIcon: ({ color, size }) => (
-            <CarFrontIcon size={size} color={color} />
+            <RoadIcon size={size} color={color} />
           ),
         }}
         listeners={{

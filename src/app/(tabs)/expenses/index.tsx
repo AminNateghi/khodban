@@ -14,6 +14,7 @@ import { FloatButton } from "@/components/FloatButton";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { useLayoutEffect } from "react";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
+import { TripInProgress } from "@/components/TripInProgress";
 
 export default function ExpensesScreen() {
   const { t, isRTL, currencySymbol } = useTranslation();
@@ -29,10 +30,10 @@ export default function ExpensesScreen() {
       title: t("menus.expenses"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () => (isRTL ? <TripInProgress /> : <></>),
+      headerRight: () => (isRTL ? <></> : <TripInProgress />),
     });
-  }, [navigation, t]);
+  }, [navigation, t, isRTL]);
 
   return (
     <View style={[styles.wrapper, isRTL && { direction: "rtl" }]}>

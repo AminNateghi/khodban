@@ -23,6 +23,7 @@ import { SelectVehicle } from "@/components/SelectVehicle";
 import { IconButton } from "@/components/IconButton";
 import AppDrawer from "@/components/Drawer";
 import DonutChart from "@/components/DonutChart";
+import { TripInProgress } from "@/components/TripInProgress";
 
 export default function DashboardScreen() {
   const { t, isRTL, currencySymbol, distanceUnit, fuelUnit } = useTranslation();
@@ -43,7 +44,7 @@ export default function DashboardScreen() {
       headerLargeTitle: true,
       headerLeft: () =>
         isRTL ? (
-          <></>
+          <TripInProgress />
         ) : (
           <IconButton icon={<MenuIcon />} onPress={() => handleShowDrawer()} />
         ),
@@ -51,7 +52,7 @@ export default function DashboardScreen() {
         isRTL ? (
           <IconButton icon={<MenuIcon />} onPress={() => handleShowDrawer()} />
         ) : (
-          <></>
+          <TripInProgress />
         ),
     });
   }, [navigation, t, isRTL]);

@@ -23,6 +23,13 @@ export function metersToDisplayDistance(
   return meters / (useMiles ? METERS_PER_MILE : METERS_PER_KILOMETER);
 }
 
+export function displayDistanceToMeters(
+  distance: number,
+  useMiles: boolean,
+): number {
+  return distance * (useMiles ? METERS_PER_MILE : METERS_PER_KILOMETER);
+}
+
 export function mpsToDisplaySpeed(mps: number, useMiles: boolean): number {
   return mps * (useMiles ? MPS_TO_MPH : MPS_TO_KMH);
 }

@@ -8,10 +8,19 @@ import {
   MIN_TRIP_SAMPLING_INTERVAL_SECONDS,
 } from "@/constants/default-values";
 import { db } from "@/db";
-import { profileRecords, tripPointsRecords, tripsRecords } from "@/db/schema";
+import {
+  profileRecords,
+  tripPointsRecords,
+  tripsRecords,
+  vehiclesRecords,
+} from "@/db/schema";
 import { getActiveVehicleId } from "@/repositories/active-vehicle";
 import type { TripDto } from "@/types/interfaces";
 import { haversineMeters } from "@/utils/geo";
+import {
+  displayDistanceToMeters,
+  isMilesDistanceUnit,
+} from "@/utils/trip-format";
 
 export const TRIP_LOCATION_TASK = "khodban-trip-location";
 
@@ -46,6 +55,7 @@ export type TripTrackingState = {
 export type StartTripOptions = {
   notificationTitle: string;
   notificationBody: string;
+  startOdometer?: number;
 };
 
 export type StartTripResult = {
@@ -384,6 +394,7 @@ export async function hydrateTripState(
 
   const trip = await getActiveTripRecord();
   if (!trip) {
+    await stopTask();
     setState({
       isHydrated: true,
       activeTrip: null,
@@ -411,6 +422,13 @@ export async function hydrateTripState(
 export async function startTrip(
   options: StartTripOptions,
 ): Promise<StartTripResult> {
+  if (
+    options.startOdometer !== undefined &&
+    (!Number.isSafeInteger(options.startOdometer) || options.startOdometer < 0)
+  ) {
+    throw new TripTrackingError("start-failed", "Invalid starting odometer");
+  }
+
   const existingTrip = await getActiveTripRecord();
   if (existingTrip) {
     const trackingMode = await resumeTaskIfPossible(existingTrip, options);
@@ -445,6 +463,7 @@ export async function startTrip(
     .values({
       vehicleId,
       startedAt: new Date(),
+      startOdometer: options.startOdometer ?? null,
       status: "active",
       samplingIntervalSeconds,
     })
@@ -612,9 +631,7 @@ export function recordTripLocations(
   return run;
 }
 
-async function endTripInternal(): Promise<TripDto | null> {
-  await stopTask();
-
+async function endTripInternal(finalOdometer: number): Promise<TripDto | null> {
   const trip = await getActiveTripRecord();
   if (!trip) {
     setState({
@@ -626,25 +643,46 @@ async function endTripInternal(): Promise<TripDto | null> {
     return null;
   }
 
+  if (
+    !Number.isSafeInteger(finalOdometer) ||
+    finalOdometer < 0 ||
+    (trip.startOdometer !== null && finalOdometer < trip.startOdometer)
+  ) {
+    throw new Error("Invalid final odometer");
+  }
+
+  await stopTask();
+
   const endedAt = new Date();
   const durationSeconds = Math.max(
     0,
     Math.round((endedAt.getTime() - trip.startedAt.getTime()) / 1000),
   );
   const aggregate = await readAggregateMetrics(trip.id);
+  const vehicle = await db.query.vehiclesRecords.findFirst({
+    where: eq(vehiclesRecords.id, trip.vehicleId),
+  });
+  const distanceMeters =
+    trip.startOdometer === null
+      ? aggregate.distanceMeters
+      : displayDistanceToMeters(
+          finalOdometer - trip.startOdometer,
+          isMilesDistanceUnit(vehicle?.distanceUnit),
+        );
 
   const [completedTrip] = await db
     .update(tripsRecords)
     .set({
       status: "completed",
       endedAt,
+      endOdometer: finalOdometer,
       durationSeconds,
-      distanceMeters: aggregate.distanceMeters,
+      distanceMeters,
       movingSeconds: aggregate.movingSeconds,
       stoppedSeconds: aggregate.stoppedSeconds,
       maxSpeedMps: aggregate.maxSpeedMps,
       averageSpeedMps:
-        durationSeconds > 0 ? aggregate.distanceMeters / durationSeconds : 0,
+        durationSeconds > 0 ? distanceMeters / durationSeconds : 0,
     })
     .where(and(eq(tripsRecords.id, trip.id), eq(tripsRecords.status, "active")))
     .returning();
@@ -659,10 +697,10 @@ async function endTripInternal(): Promise<TripDto | null> {
   return completedTrip ?? null;
 }
 
-export function endTrip(): Promise<TripDto | null> {
+export function endTrip(finalOdometer: number): Promise<TripDto | null> {
   const run = recordQueue.then(
-    () => endTripInternal(),
-    () => endTripInternal(),
+    () => endTripInternal(finalOdometer),
+    () => endTripInternal(finalOdometer),
   );
   recordQueue = run.catch(() => undefined);
   return run;

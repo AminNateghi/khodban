@@ -15,6 +15,7 @@ import { FloatButton } from "@/components/FloatButton";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { useLayoutEffect } from "react";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
+import { TripInProgress } from "@/components/TripInProgress";
 
 export default function ServicesScreen() {
   const { t, isRTL, currencySymbol } = useTranslation();
@@ -30,10 +31,10 @@ export default function ServicesScreen() {
       title: t("menus.services"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () => (isRTL ? <TripInProgress /> : <></>),
+      headerRight: () => (isRTL ? <></> : <TripInProgress />),
     });
-  }, [navigation, t]);
+  }, [navigation, t, isRTL]);
 
   return (
     <View style={[styles.wrapper, isRTL && { direction: "rtl" }]}>

@@ -16,6 +16,7 @@ import { FloatButton } from "@/components/FloatButton";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { useToday } from "@/hooks/useToday";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
+import { TripInProgress } from "@/components/TripInProgress";
 
 export default function RemindersScreen() {
   const { t, isRTL } = useTranslation();
@@ -34,10 +35,10 @@ export default function RemindersScreen() {
       title: t("menus.reminders"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () => (isRTL ? <TripInProgress /> : <></>),
+      headerRight: () => (isRTL ? <></> : <TripInProgress />),
     });
-  }, [navigation, t]);
+  }, [navigation, t, isRTL]);
 
   const reminders = useMemo(() => {
     if (!data || !services || !fuels || !expenses) return [];

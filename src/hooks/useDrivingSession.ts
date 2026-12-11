@@ -23,10 +23,8 @@ import {
   type StartTripOptions,
 } from "@/services/trip-tracker";
 import { Toast } from "@/components/CustomToast";
-import { exportTripToCsv } from "@/utils/trip-export";
 import { queryClient } from "@/utils/query-client";
 import { haversineMeters } from "@/utils/geo";
-import type { TripDto } from "@/types/interfaces";
 
 export type GpsStatus =
   | "loading"
@@ -81,11 +79,7 @@ export function useDrivingSession() {
   const [appState, setAppState] = useState(AppState.currentState);
   const [isStarting, setIsStarting] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
-  const [lastCompletedTrip, setLastCompletedTrip] = useState<TripDto | null>(
-    null,
-  );
   const [backgroundIssue, setBackgroundIssue] = useState<BackgroundIssue>(null);
-  const [exportingTripId, setExportingTripId] = useState<number | null>(null);
   const [clock, setClock] = useState(() => Date.now());
 
   const watcherRef = useRef<Location.LocationSubscription | null>(null);
@@ -244,93 +238,89 @@ export function useDrivingSession() {
     void Linking.openSettings();
   }, []);
 
-  const start = useCallback(async () => {
-    if (isStarting || isEnding) return;
+  const start = useCallback(
+    async (startOdometer: number) => {
+      if (isStarting || isEnding) return false;
 
-    setIsStarting(true);
-    setBackgroundIssue(null);
-    stopWatcher();
-    idlePreviousRef.current = null;
+      setIsStarting(true);
+      setBackgroundIssue(null);
+      stopWatcher();
+      idlePreviousRef.current = null;
 
-    try {
-      const result = await startTrip(notificationOptionsRef.current);
-      setLastCompletedTrip(null);
-      if (result.trackingMode === "foreground") {
-        setBackgroundIssue(
-          result.backgroundPermissionDenied ? "permission" : "unavailable",
-        );
-      }
-    } catch (error) {
-      console.error("Could not start trip", error);
-      if (error instanceof TripTrackingError) {
-        if (error.code === "services-disabled") {
-          setGpsStatus("services-disabled");
-          Alert.alert(
-            t("driving.servicesDisabledTitle"),
-            t("driving.servicesDisabled"),
+      try {
+        const result = await startTrip({
+          ...notificationOptionsRef.current,
+          startOdometer,
+        });
+        if (result.trackingMode === "foreground") {
+          setBackgroundIssue(
+            result.backgroundPermissionDenied ? "permission" : "unavailable",
           );
-        } else if (error.code === "foreground-permission-denied") {
-          setGpsStatus("denied");
-          Alert.alert(
-            t("driving.permissionTitle"),
-            t("driving.permissionDenied"),
-          );
+        }
+        return true;
+      } catch (error) {
+        console.error("Could not start trip", error);
+        if (error instanceof TripTrackingError) {
+          if (error.code === "services-disabled") {
+            setGpsStatus("services-disabled");
+            Alert.alert(
+              t("driving.servicesDisabledTitle"),
+              t("driving.servicesDisabled"),
+            );
+          } else if (error.code === "foreground-permission-denied") {
+            setGpsStatus("denied");
+            Alert.alert(
+              t("driving.permissionTitle"),
+              t("driving.permissionDenied"),
+            );
+          } else {
+            Alert.alert(
+              t("driving.startFailed"),
+              t("driving.startFailedMessage"),
+            );
+          }
         } else {
           Alert.alert(
             t("driving.startFailed"),
             t("driving.startFailedMessage"),
           );
         }
-      } else {
-        Alert.alert(t("driving.startFailed"), t("driving.startFailedMessage"));
-      }
-      setGpsAttempt((attempt) => attempt + 1);
-    } finally {
-      setIsStarting(false);
-    }
-  }, [isStarting, isEnding, stopWatcher, t]);
-
-  const end = useCallback(async () => {
-    if (isEnding || isStarting) return;
-
-    setIsEnding(true);
-    stopWatcher();
-
-    try {
-      const completedTrip = await endTrip();
-      if (completedTrip) {
-        setLastCompletedTrip(completedTrip);
-        setBackgroundIssue(null);
-        Toast({ text: t("driving.tripSaved"), type: "success" });
-        await queryClient.invalidateQueries({
-          queryKey: tripQueryKey.list,
-        });
-      }
-    } catch (error) {
-      console.error("Could not end trip", error);
-      Alert.alert(t("driving.endFailed"), t("driving.endFailedMessage"));
-      setGpsAttempt((attempt) => attempt + 1);
-    } finally {
-      setIsEnding(false);
-    }
-  }, [isEnding, isStarting, stopWatcher, t]);
-
-  const exportTrip = useCallback(
-    async (tripId: number) => {
-      if (exportingTripId !== null) return;
-
-      setExportingTripId(tripId);
-      try {
-        await exportTripToCsv(tripId, t("driving.export"));
-        Toast({ text: t("driving.exportSuccess"), type: "success" });
-      } catch (error) {
-        console.error("Could not export trip", error);
-        Toast({ text: t("driving.exportFailed"), type: "error" });
+        setGpsAttempt((attempt) => attempt + 1);
+        return false;
       } finally {
-        setExportingTripId(null);
+        setIsStarting(false);
       }
     },
-    [exportingTripId, t],
+    [isStarting, isEnding, stopWatcher, t],
+  );
+
+  const end = useCallback(
+    async (finalOdometer: number) => {
+      if (isEnding || isStarting) return null;
+
+      setIsEnding(true);
+      stopWatcher();
+
+      try {
+        const completedTrip = await endTrip(finalOdometer);
+        if (completedTrip) {
+          setBackgroundIssue(null);
+          Toast({ text: t("driving.tripSaved"), type: "success" });
+          await queryClient.invalidateQueries({
+            queryKey: tripQueryKey.list,
+          });
+        }
+        return completedTrip;
+      } catch (error) {
+        console.error("Could not end trip", error);
+        Alert.alert(t("driving.endFailed"), t("driving.endFailedMessage"));
+        setGpsAttempt((attempt) => attempt + 1);
+        return null;
+      } finally {
+        setIsEnding(false);
+      }
+    },
+    [isEnding, isStarting, stopWatcher, t],
   );
 
   const elapsedSeconds =
@@ -376,11 +366,8 @@ export function useDrivingSession() {
     backgroundIssue,
     isStarting,
     isEnding,
-    lastCompletedTrip,
-    exportingTripId,
     start,
     end,
-    exportTrip,
     retryGps,
     openSettings,
   };

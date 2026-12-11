@@ -141,6 +141,13 @@
       "when": 1796955674841,
       "tag": "0019_flowery_earthquake",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796961224676,
+      "tag": "0020_graceful_triton",
+      "breakpoints": true
     }
   ]
 }

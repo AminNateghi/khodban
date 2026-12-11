@@ -15,6 +15,7 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { useLayoutEffect } from "react";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
 import type { FuelTank } from "@/types/interfaces";
+import { TripInProgress } from "@/components/TripInProgress";
 
 export default function FuelScreen() {
   const { t, tString, isRTL, currencySymbol, distanceUnit, fuelUnit } =
@@ -37,8 +38,8 @@ export default function FuelScreen() {
       title: t("menus.fuel"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
-      headerLeft: () => <></>,
-      headerRight: () => <></>,
+      headerLeft: () => (isRTL ? <TripInProgress /> : <></>),
+      headerRight: () => (isRTL ? <></> : <TripInProgress />),
     });
   });
 
