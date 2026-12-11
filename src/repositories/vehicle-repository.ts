@@ -7,6 +7,7 @@ import {
   profileRecords,
   remindersRecords,
   servicesRecords,
+  tripsRecords,
   vehiclesRecords,
 } from "@/db/schema";
 import type {
@@ -22,6 +23,7 @@ import { expenseQueryKey } from "./expense-repository";
 import { fuelQueryKey } from "./fuel-repository";
 import { remindersQueryKey } from "./reminder-repository";
 import { serviceQueryKey } from "./service-repository";
+import { tripQueryKey } from "./trip-repository";
 import {
   removeReminderNotification,
   removeVehicleReminderNotifications,
@@ -231,6 +233,7 @@ export function useDeleteVehicle() {
         await tx
           .delete(remindersRecords)
           .where(eq(remindersRecords.vehicleId, id));
+        await tx.delete(tripsRecords).where(eq(tripsRecords.vehicleId, id));
         await tx
           .delete(expensesRecords)
           .where(eq(expensesRecords.vehicleId, id));
@@ -296,6 +299,7 @@ export function useDeleteVehicle() {
       queryClient.invalidateQueries({ queryKey: fuelQueryKey.list });
       queryClient.invalidateQueries({ queryKey: remindersQueryKey.list });
       queryClient.invalidateQueries({ queryKey: serviceQueryKey.list });
+      queryClient.invalidateQueries({ queryKey: tripQueryKey.list });
     },
   });
 }

@@ -3,6 +3,8 @@ import type {
   fuelsRecords,
   remindersRecords,
   servicesRecords,
+  tripPointsRecords,
+  tripsRecords,
   vehiclesRecords,
 } from "@/db/schema";
 import type { TranslationKey } from "@/languages/useTranslation";
@@ -30,6 +32,9 @@ export type ReminderSettingsDto = Pick<
 >;
 export type VehicleDto = typeof vehiclesRecords.$inferSelect;
 export type VehicleInsert = typeof vehiclesRecords.$inferInsert;
+export type TripStatus = "active" | "completed";
+export type TripDto = typeof tripsRecords.$inferSelect;
+export type TripPointDto = typeof tripPointsRecords.$inferSelect;
 
 export type ServiceType =
   | "Other"

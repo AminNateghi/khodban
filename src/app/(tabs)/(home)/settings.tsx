@@ -1,5 +1,6 @@
 import { IconButton } from "@/components/IconButton";
 import { NotificationSettings } from "@/components/NotificationSettings";
+import { TripTrackingSettings } from "@/components/TripTrackingSettings";
 import { Theme } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
 import { router, useNavigation } from "expo-router";
@@ -37,6 +38,7 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
+      <TripTrackingSettings />
       <NotificationSettings />
     </ScrollView>
   );

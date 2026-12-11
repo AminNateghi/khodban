@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { AppState, Platform, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
+import "@/services/trip-tracking-task";
 import { Text } from "@/components/Text";
 import { queryClient } from "@/utils/query-client";
 import { db } from "@/db";

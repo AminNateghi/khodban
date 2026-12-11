@@ -134,6 +134,13 @@
       "when": 1796485085102,
       "tag": "0018_nice_franklin_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796955674841,
+      "tag": "0019_flowery_earthquake",
+      "breakpoints": true
     }
   ]
 }

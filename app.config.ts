@@ -43,6 +43,15 @@ const config: ExpoConfig = {
     "expo-notifications",
     "expo-sharing",
     [
+      "expo-location",
+      {
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+        locationWhenInUsePermission:
+          "Allow Khodban to use your location to show your speed and record trips.",
+      },
+    ],
+    [
       "expo-file-system",
       {
         supportsOpeningDocumentsInPlace: true,

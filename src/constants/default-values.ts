@@ -1,3 +1,7 @@
 export const DEFAULT_DISTANCE_UNIT = "faKm";
 export const DEFAULT_CURRENCY_SYMBOL = "faToman";
 export const DEFAULT_FUEL_UNIT = "faLiters";
+export const DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS = 3;
+export const MIN_TRIP_SAMPLING_INTERVAL_SECONDS = 1;
+export const MAX_TRIP_SAMPLING_INTERVAL_SECONDS = 60;
+export const TRIP_SAMPLING_INTERVAL_OPTIONS = [1, 2, 3, 5, 10, 15, 30] as const;

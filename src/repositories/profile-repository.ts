@@ -7,13 +7,20 @@ import {
   profileRecords,
   remindersRecords,
   servicesRecords,
+  tripPointsRecords,
+  tripsRecords,
 } from "@/db/schema";
 import type { LanguageType } from "@/types/interfaces";
+import {
+  MAX_TRIP_SAMPLING_INTERVAL_SECONDS,
+  MIN_TRIP_SAMPLING_INTERVAL_SECONDS,
+} from "@/constants";
 import { queryClient } from "../utils/query-client";
 import { remindersQueryKey } from "./reminder-repository";
 import { expenseQueryKey } from "./expense-repository";
 import { fuelQueryKey } from "./fuel-repository";
 import { serviceQueryKey } from "./service-repository";
+import { tripQueryKey } from "./trip-repository";
 import {
   refreshReminderNotifications,
   removeAllReminderNotifications,
@@ -101,6 +108,26 @@ export function useSaveMaintenanceNotificationSettings() {
   });
 }
 
+export function useSaveTripSamplingInterval() {
+  return useMutation({
+    mutationFn: async (seconds: number) => {
+      const samplingIntervalSeconds = Math.min(
+        MAX_TRIP_SAMPLING_INTERVAL_SECONDS,
+        Math.max(MIN_TRIP_SAMPLING_INTERVAL_SECONDS, Math.round(seconds)),
+      );
+      await db
+        .update(profileRecords)
+        .set({ tripSamplingIntervalSeconds: samplingIntervalSeconds })
+        .where(eq(profileRecords.id, 1));
+
+      return samplingIntervalSeconds;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
+    },
+  });
+}
+
 export function useSaveReminderNotificationsEnabled() {
   return useMutation({
     mutationFn: async (enabled: boolean) => {
@@ -173,6 +200,8 @@ export function useResetAllData() {
   return useMutation({
     mutationFn: async () => {
       await db.transaction(async (tx) => {
+        await tx.delete(tripPointsRecords);
+        await tx.delete(tripsRecords);
         await tx.delete(remindersRecords);
         await tx.delete(expensesRecords);
         await tx.delete(servicesRecords);
@@ -185,6 +214,7 @@ export function useResetAllData() {
       queryClient.invalidateQueries({ queryKey: expenseQueryKey.list });
       queryClient.invalidateQueries({ queryKey: fuelQueryKey.list });
       queryClient.invalidateQueries({ queryKey: serviceQueryKey.list });
+      queryClient.invalidateQueries({ queryKey: tripQueryKey.list });
     },
   });
 }

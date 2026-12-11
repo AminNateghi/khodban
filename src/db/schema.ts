@@ -15,12 +15,14 @@ import type {
   FuelType,
   LanguageType,
   ServiceType,
+  TripStatus,
   VehicleType,
 } from "@/types/interfaces";
 import {
   DEFAULT_CURRENCY_SYMBOL,
   DEFAULT_DISTANCE_UNIT,
   DEFAULT_FUEL_UNIT,
+  DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS,
 } from "@/constants/default-values";
 
 export const profileRecords = sqliteTable("profile", {
@@ -53,6 +55,9 @@ export const profileRecords = sqliteTable("profile", {
   })
     .notNull()
     .default(true),
+  tripSamplingIntervalSeconds: integer("trip_sampling_interval_seconds")
+    .notNull()
+    .default(DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS),
 });
 
 export const vehiclesRecords = sqliteTable("vehicles", {
@@ -80,6 +85,61 @@ export const vehiclesRecords = sqliteTable("vehicles", {
   soldPrice: real("sold_price"),
   soldOdometer: integer("sold_odometer"),
 });
+
+export const tripsRecords = sqliteTable(
+  "trips",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    vehicleId: integer("vehicle_id").notNull().default(1),
+    startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp" }),
+    status: text("status").$type<TripStatus>().notNull().default("active"),
+    distanceMeters: real("distance_meters").notNull().default(0),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    movingSeconds: integer("moving_seconds").notNull().default(0),
+    stoppedSeconds: integer("stopped_seconds").notNull().default(0),
+    averageSpeedMps: real("average_speed_mps").notNull().default(0),
+    maxSpeedMps: real("max_speed_mps").notNull().default(0),
+    stopCount: integer("stop_count").notNull().default(0),
+    samplingIntervalSeconds: integer("sampling_interval_seconds")
+      .notNull()
+      .default(DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS),
+  },
+  (table) => [
+    index("trips_status_started_at_idx").on(table.status, table.startedAt),
+    index("trips_vehicle_started_at_idx").on(table.vehicleId, table.startedAt),
+  ],
+);
+
+export const tripPointsRecords = sqliteTable(
+  "trip_points",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tripId: integer("trip_id")
+      .notNull()
+      .references(() => tripsRecords.id, { onDelete: "cascade" }),
+    recordedAt: integer("recorded_at", { mode: "timestamp" }).notNull(),
+    latitude: real("latitude").notNull(),
+    longitude: real("longitude").notNull(),
+    speedMps: real("speed_mps").notNull().default(0),
+    accuracyMeters: real("accuracy_meters"),
+    altitudeMeters: real("altitude_meters"),
+    heading: real("heading"),
+    distanceFromPreviousMeters: real("distance_from_previous_meters")
+      .notNull()
+      .default(0),
+    deltaSeconds: integer("delta_seconds").notNull().default(0),
+    isMoving: integer("is_moving", { mode: "boolean" })
+      .notNull()
+      .default(false),
+  },
+  (table) => [
+    index("trip_points_trip_recorded_at_idx").on(
+      table.tripId,
+      table.recordedAt,
+    ),
+  ],
+);
 
 export const servicesRecords = sqliteTable("services", {
   id: integer("id").primaryKey({
