@@ -56,8 +56,11 @@ export default function TripDetailsScreen() {
   const [isSharing, setIsSharing] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
   const [startOdometerDraft, setStartOdometerDraft] = useState("");
   const [endOdometerDraft, setEndOdometerDraft] = useState("");
+  const [startLocationDraft, setStartLocationDraft] = useState("");
+  const [endLocationDraft, setEndLocationDraft] = useState("");
   const [noteDraft, setNoteDraft] = useState("");
   const [invalidReadings, setInvalidReadings] = useState(false);
   const useMiles = isMilesDistanceUnit(vehicle?.distanceUnit);
@@ -115,12 +118,15 @@ export default function TripDetailsScreen() {
 
   const startEditing = () => {
     if (!trip) return;
+    setNameDraft(trip.name ?? "");
     setStartOdometerDraft(
       trip.startOdometer === null ? "" : String(trip.startOdometer),
     );
     setEndOdometerDraft(
       trip.endOdometer === null ? "" : String(trip.endOdometer),
     );
+    setStartLocationDraft(trip.startLocationName ?? "");
+    setEndLocationDraft(trip.endLocationName ?? "");
     setNoteDraft(trip.note ?? "");
     setInvalidReadings(false);
     setIsEditing(true);
@@ -146,8 +152,11 @@ export default function TripDetailsScreen() {
     try {
       await updateTrip({
         id: trip.id,
+        name: nameDraft.trim() || null,
         startOdometer,
         endOdometer,
+        startLocationName: startLocationDraft.trim() || null,
+        endLocationName: endLocationDraft.trim() || null,
         note: noteDraft.trim() || null,
       });
       setIsEditing(false);
@@ -229,6 +238,22 @@ export default function TripDetailsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
+      <View style={styles.tripNameCard}>
+        {isEditing ? (
+          <Input
+            label={t("driving.tripName")}
+            value={nameDraft}
+            onChangeText={setNameDraft}
+            placeholder={t("driving.tripNamePlaceholder")}
+            maxLength={100}
+          />
+        ) : (
+          <Text style={styles.tripName}>
+            {trip.name || t("driving.unnamedTrip")}
+          </Text>
+        )}
+      </View>
+
       <View style={styles.summaryCard}>
         <DoubleLabel
           topLabel={formatTripDateTime(trip.startedAt, isRTL)}
@@ -312,6 +337,46 @@ export default function TripDetailsScreen() {
           </View>
         </View>
       )}
+
+      <View style={styles.locationsCard}>
+        {isEditing ? (
+          <>
+            <Input
+              label={t("driving.startLocation")}
+              value={startLocationDraft}
+              onChangeText={setStartLocationDraft}
+              placeholder={t("driving.locationNamePlaceholder")}
+              maxLength={160}
+            />
+            <Input
+              label={t("driving.endLocation")}
+              value={endLocationDraft}
+              onChangeText={setEndLocationDraft}
+              placeholder={t("driving.locationNamePlaceholder")}
+              maxLength={160}
+            />
+          </>
+        ) : (
+          <>
+            <View style={styles.locationRow}>
+              <Text style={styles.locationLabel}>
+                {t("driving.startLocation")}
+              </Text>
+              <Text style={[styles.locationValue]}>
+                {trip.startLocationName || t("driving.locationNameEmpty")}
+              </Text>
+            </View>
+            <View style={styles.locationRow}>
+              <Text style={styles.locationLabel}>
+                {t("driving.endLocation")}
+              </Text>
+              <Text style={[styles.locationValue]}>
+                {trip.endLocationName || t("driving.locationNameEmpty")}
+              </Text>
+            </View>
+          </>
+        )}
+      </View>
 
       <View style={styles.noteCard}>
         {isEditing ? (
@@ -415,6 +480,16 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
+  tripNameCard: {
+    backgroundColor: Theme.surface,
+    borderRadius: 16,
+    padding: 14,
+  },
+  tripName: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: Theme.text,
+  },
   centered: {
     flex: 1,
     alignItems: "center",
@@ -469,6 +544,29 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     gap: 10,
+  },
+  locationsCard: {
+    backgroundColor: Theme.surface,
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
+  },
+  locationRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  locationLabel: {
+    flex: 1,
+    fontSize: 12,
+    color: Theme.textSecondary,
+  },
+  locationValue: {
+    flex: 2,
+    fontSize: 13,
+    fontWeight: "600",
+    color: Theme.text,
+    textAlign: "right",
   },
   noteCard: {
     backgroundColor: Theme.surface,

@@ -65,7 +65,15 @@ export function useUpdateTrip() {
       ...values
     }: {
       id: number;
-    } & Pick<TripDto, "startOdometer" | "endOdometer" | "note">) => {
+    } & Pick<
+      TripDto,
+      | "name"
+      | "startOdometer"
+      | "endOdometer"
+      | "startLocationName"
+      | "endLocationName"
+      | "note"
+    >) => {
       const activeVehicleId = vehicleId ?? (await getActiveVehicleId());
       const trip = await db.query.tripsRecords.findFirst({
         where: and(
@@ -115,6 +123,9 @@ export function useUpdateTrip() {
         .update(tripsRecords)
         .set({
           ...values,
+          name: values.name?.trim() || null,
+          startLocationName: values.startLocationName?.trim() || null,
+          endLocationName: values.endLocationName?.trim() || null,
           note: values.note?.trim() || null,
           distanceMeters,
           averageSpeedMps:

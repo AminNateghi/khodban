@@ -111,6 +111,7 @@ export default function DrivingScreen() {
               <RoadIcon size={20} color={Theme.road} />
             </View>
             <View style={styles.tripBody}>
+              {trip.name && <Text style={styles.tripDate}>{trip.name}</Text>}
               <Text style={styles.tripDate}>
                 {formatTripDateTime(trip.startedAt, isRTL)}
               </Text>

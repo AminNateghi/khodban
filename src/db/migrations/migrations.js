@@ -23,6 +23,7 @@ import m0018 from './0018_nice_franklin_storm.sql';
 import m0019 from './0019_flowery_earthquake.sql';
 import m0020 from './0020_graceful_triton.sql';
 import m0021 from './0021_lumpy_ikaris.sql';
+import m0022 from './0022_red_arachne.sql';
 
   export default {
     journal,
@@ -48,7 +49,8 @@ m0017,
 m0018,
 m0019,
 m0020,
-m0021
+m0021,
+m0022
     }
   }
   
