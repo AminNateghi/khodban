@@ -2,7 +2,6 @@ import { router, useNavigation } from "expo-router";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  CheckIcon,
   ClockIcon,
   GaugeIcon,
   MapPinIcon,
@@ -17,7 +16,7 @@ import { TripOdometerModal } from "@/components/forms/TripOdometerModal";
 import { SpeedGauge } from "@/components/SpeedGauge";
 import { Text } from "@/components/Text";
 import { GlobalStyles, Theme } from "@/constants";
-import { useDrivingSession } from "@/hooks/useDrivingSession";
+import { useTripsSession } from "@/hooks/useTripsSession";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
 import {
@@ -35,7 +34,7 @@ import { IconButton } from "@/components/IconButton";
 export default function ActiveTripScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
   const navigation = useNavigation();
-  const session = useDrivingSession();
+  const session = useTripsSession();
   const { data: vehicle } = useActiveVehicle();
   const [finishVisible, setFinishVisible] = useState(false);
   const hasNavigatedToDetails = useRef(false);
@@ -45,7 +44,7 @@ export default function ActiveTripScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: t("driving.tripInProgress"),
+      title: t("trips.tripInProgress"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
       headerLeft: () =>
@@ -70,7 +69,7 @@ export default function ActiveTripScreen() {
       !session.isEnding &&
       !hasNavigatedToDetails.current
     ) {
-      router.replace("/driving");
+      router.replace("/trips");
     }
   }, [activeTrip, session.isEnding, session.isHydrated]);
 
@@ -85,7 +84,7 @@ export default function ActiveTripScreen() {
 
     setFinishVisible(false);
     router.replace({
-      pathname: "/driving/[id]",
+      pathname: "/trips/[id]",
       params: { id: String(trip.id) },
     });
   };
@@ -115,33 +114,33 @@ export default function ActiveTripScreen() {
         : Theme.success;
   const statusLabel =
     session.gpsStatus === "denied"
-      ? t("driving.permissionTitle")
+      ? t("trips.permissionTitle")
       : session.gpsStatus === "services-disabled"
-        ? t("driving.servicesDisabledTitle")
+        ? t("trips.servicesDisabledTitle")
         : session.gpsStatus === "error"
-          ? t("driving.gpsError")
+          ? t("trips.gpsError")
           : speedMps === null
-            ? t("driving.waitingForGps")
-            : t("driving.tracking");
+            ? t("trips.waitingForGps")
+            : t("trips.tracking");
   const elapsedDistance = session.metrics?.distanceMeters ?? 0;
   const metrics = [
     {
       key: "distance",
-      label: t("driving.distance"),
+      label: t("trips.distance"),
       value: `${formatTripDistance(elapsedDistance, isRTL, useMiles)} ${distanceUnit}`,
       icon: MapPinIcon,
       color: Theme.primary,
     },
     {
       key: "duration",
-      label: t("driving.duration"),
+      label: t("trips.duration"),
       value: formatTripDuration(session.elapsedSeconds, isRTL),
       icon: ClockIcon,
       color: Theme.purple,
     },
     {
       key: "maxSpeed",
-      label: t("driving.maxSpeed"),
+      label: t("trips.maxSpeed"),
       value: `${formatTripSpeed(session.metrics?.maxSpeedMps ?? 0, isRTL, useMiles, 1)} ${speedUnit}`,
       icon: GaugeIcon,
       color: Theme.orange,
@@ -156,7 +155,7 @@ export default function ActiveTripScreen() {
       >
         <View style={styles.speedCard}>
           <View style={styles.speedHeader}>
-            <Text style={styles.speedTitle}>{t("driving.gpsSpeed")}</Text>
+            <Text style={styles.speedTitle}>{t("trips.gpsSpeed")}</Text>
             <View
               style={[
                 styles.statusPill,
@@ -176,17 +175,17 @@ export default function ActiveTripScreen() {
             unit={speedUnit}
             progress={gaugeProgress}
             active={speedMps !== null}
-            accessibilityLabel={`${t("driving.gpsSpeed")}: ${speedValue} ${speedUnit}`}
+            accessibilityLabel={`${t("trips.gpsSpeed")}: ${speedValue} ${speedUnit}`}
           />
           <View style={styles.speedFooter}>
             <Text style={styles.accuracyText}>
-              {t("driving.accuracy")}:{" "}
+              {t("trips.accuracy")}:{" "}
               {session.currentAccuracyMeters !== null
-                ? `±${formatTripNumber(session.currentAccuracyMeters, isRTL, 0)} ${t("driving.meters")}`
+                ? `±${formatTripNumber(session.currentAccuracyMeters, isRTL, 0)} ${t("trips.meters")}`
                 : "--"}
             </Text>
             <Text style={styles.samplingText}>
-              {t("driving.samplingEvery").replace(
+              {t("trips.samplingEvery").replace(
                 "{seconds}",
                 formatTripNumber(session.samplingSeconds, isRTL),
               )}
@@ -196,7 +195,7 @@ export default function ActiveTripScreen() {
 
         <View style={styles.tripHeader}>
           <View style={styles.activeDot} />
-          <Text style={styles.tripTitle}>{t("driving.tripInProgress")}</Text>
+          <Text style={styles.tripTitle}>{t("trips.tripInProgress")}</Text>
           <Text style={styles.tripDate}>
             {formatTripDateTime(activeTrip.startedAt, isRTL)}
           </Text>
@@ -230,15 +229,15 @@ export default function ActiveTripScreen() {
             <View style={styles.alertContent}>
               <Text style={styles.alertText}>
                 {session.gpsStatus === "denied"
-                  ? t("driving.permissionDenied")
+                  ? t("trips.permissionDenied")
                   : session.gpsStatus === "services-disabled"
-                    ? t("driving.servicesDisabled")
-                    : t("driving.gpsError")}
+                    ? t("trips.servicesDisabled")
+                    : t("trips.gpsError")}
               </Text>
               <View style={styles.alertActions}>
                 {session.gpsStatus === "denied" && (
                   <Button
-                    title={t("driving.openSettings")}
+                    title={t("trips.openSettings")}
                     variant="subtle"
                     color="red"
                     onPress={session.openSettings}
@@ -246,7 +245,7 @@ export default function ActiveTripScreen() {
                   />
                 )}
                 <Button
-                  title={t("driving.retry")}
+                  title={t("trips.retry")}
                   variant="subtle"
                   color="blue"
                   onPress={session.retryGps}
@@ -260,7 +259,7 @@ export default function ActiveTripScreen() {
 
       <FloatButton
         icon={SquareIcon}
-        text={t("driving.endTrip")}
+        text={t("trips.endTrip")}
         color={Theme.danger}
         placement={isRTL ? "left" : "right"}
         onPress={() => {
@@ -270,12 +269,12 @@ export default function ActiveTripScreen() {
 
       <TripOdometerModal
         visible={finishVisible}
-        title={t("driving.finalOdometer")}
-        description={t("driving.finishOdometerDescription")}
-        label={`${t("driving.finalOdometer")} (${distanceUnit})`}
+        title={t("trips.finalOdometer")}
+        description={t("trips.finishOdometerDescription")}
+        label={`${t("trips.finalOdometer")} (${distanceUnit})`}
         value={activeTrip.startOdometer ?? 0}
         minimum={activeTrip.startOdometer ?? 0}
-        confirmText={t("driving.endTrip")}
+        confirmText={t("trips.endTrip")}
         loading={session.isEnding}
         onConfirm={(finalOdometer) => void handleFinish(finalOdometer)}
         onCancel={() => setFinishVisible(false)}

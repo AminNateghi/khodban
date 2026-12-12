@@ -1,4 +1,4 @@
-import { useDrivingSession } from "@/hooks/useDrivingSession";
+import { useTripsSession } from "@/hooks/useTripsSession";
 import { useTranslation } from "@/languages/useTranslation";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./Text";
@@ -8,13 +8,13 @@ import { router } from "expo-router";
 
 export function TripInProgress() {
   const { t, isRTL } = useTranslation();
-  const session = useDrivingSession();
+  const session = useTripsSession();
 
   return (
     session.activeTrip && (
-      <Pressable onPress={() => router.push("/driving/active")}>
+      <Pressable onPress={() => router.push("/trips/active")}>
         <View style={[styles.nextService, isRTL && GlobalStyles.rtl]}>
-          <Text style={styles.reminderText}>{t("driving.tripInProgress")}</Text>
+          <Text style={styles.reminderText}>{t("trips.tripInProgress")}</Text>
           {isRTL ? (
             <ChevronLeftIcon size={14} color={Theme.green} />
           ) : (

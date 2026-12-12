@@ -67,7 +67,7 @@ export function TripOdometerModal({
           label={description}
           keyboardType="number-pad"
           maxLength={15}
-          error={invalid ? t("driving.invalidOdometer") : undefined}
+          error={invalid ? t("trips.invalidOdometer") : undefined}
           onChangeText={(text) => {
             setInvalid(false);
             setDraft(text);

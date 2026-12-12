@@ -47,7 +47,7 @@
     "reminders": "یادآوری‌ها",
     "settings": "تنظیمات",
     "vehicles": "خودروها",
-    "driving": "سفر"
+    "trips": "سفر"
   },
   "timeline": {
     "emptyTitle": "موردی در سوابق نیست",
@@ -347,7 +347,7 @@
     "odometer": "عدد کیلومتر",
     "odometerPlaceholder": "مثال ۱۲۰۰۰"
   },
-  "driving": {
+  "trips": {
     "gpsSpeed": "سرعت GPS",
     "live": "زنده",
     "tracking": "در حال ثبت",

@@ -1,7 +1,6 @@
 import { router, Tabs, useSegments } from "expo-router";
 import {
   BanknoteIcon,
-  CarFrontIcon,
   FuelIcon,
   LayoutDashboardIcon,
   RoadIcon,
@@ -132,9 +131,9 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="driving"
+        name="trips"
         options={{
-          title: t("menus.driving"),
+          title: t("menus.trips"),
           tabBarIcon: ({ color, size }) => (
             <RoadIcon size={size} color={color} />
           ),
@@ -142,7 +141,7 @@ export default function TabLayout() {
         listeners={{
           tabPress: (e) => {
             e.preventDefault();
-            router.navigate("/(tabs)/driving");
+            router.navigate("/(tabs)/trips");
           },
         }}
       />

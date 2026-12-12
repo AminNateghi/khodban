@@ -77,7 +77,7 @@ export default function TripDetailsScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: t("driving.tripDetails"),
+      title: t("trips.tripDetails"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
       headerLeft: () =>
@@ -100,11 +100,11 @@ export default function TripDetailsScreen() {
 
     setIsSharing(true);
     try {
-      await exportTripToCsv(trip.id, t("driving.shareTrip"));
-      Toast({ text: t("driving.exportSuccess"), type: "success" });
+      await exportTripToCsv(trip.id, t("trips.shareTrip"));
+      Toast({ text: t("trips.exportSuccess"), type: "success" });
     } catch (error) {
       console.error("Could not share trip", error);
-      Toast({ text: t("driving.exportFailed"), type: "error" });
+      Toast({ text: t("trips.exportFailed"), type: "error" });
     } finally {
       setIsSharing(false);
     }
@@ -119,7 +119,7 @@ export default function TripDetailsScreen() {
       router.back();
     } catch (error) {
       console.error("Could not delete trip", error);
-      Toast({ text: t("driving.deleteFailed"), type: "error" });
+      Toast({ text: t("trips.deleteFailed"), type: "error" });
     } finally {
       setDeleteVisible(false);
     }
@@ -158,10 +158,10 @@ export default function TripDetailsScreen() {
         note: values.note.trim() || null,
       });
       setIsEditing(false);
-      Toast({ text: t("driving.tripUpdated"), type: "success" });
+      Toast({ text: t("trips.tripUpdated"), type: "success" });
     } catch (error) {
       console.error("Could not update trip", error);
-      Toast({ text: t("driving.tripUpdateFailed"), type: "error" });
+      Toast({ text: t("trips.tripUpdateFailed"), type: "error" });
     }
   };
 
@@ -176,9 +176,9 @@ export default function TripDetailsScreen() {
   if (isError && trip === undefined) {
     return (
       <View style={[styles.centered, isRTL && GlobalStyles.rtl]}>
-        <Text style={styles.notFound}>{t("driving.tripLoadFailed")}</Text>
+        <Text style={styles.notFound}>{t("trips.tripLoadFailed")}</Text>
         <Button
-          title={t("driving.retry")}
+          title={t("trips.retry")}
           variant="subtle"
           onPress={() => void refetch()}
         />
@@ -189,7 +189,7 @@ export default function TripDetailsScreen() {
   if (!trip) {
     return (
       <View style={[styles.centered, isRTL && GlobalStyles.rtl]}>
-        <Text style={styles.notFound}>{t("driving.tripNotFound")}</Text>
+        <Text style={styles.notFound}>{t("trips.tripNotFound")}</Text>
         <Button
           title={t("common.close")}
           variant="subtle"
@@ -202,28 +202,28 @@ export default function TripDetailsScreen() {
   const metrics = [
     {
       key: "distance",
-      label: t("driving.distance"),
+      label: t("trips.distance"),
       value: `${formatTripDistance(trip.distanceMeters, isRTL, useMiles)} ${distanceUnit}`,
       icon: RouteIcon,
       color: Theme.primary,
     },
     {
       key: "duration",
-      label: t("driving.duration"),
+      label: t("trips.duration"),
       value: formatTripDuration(trip.durationSeconds, isRTL),
       icon: ClockIcon,
       color: Theme.purple,
     },
     {
       key: "averageSpeed",
-      label: t("driving.averageSpeed"),
+      label: t("trips.averageSpeed"),
       value: `${formatTripSpeed(trip.averageSpeedMps, isRTL, useMiles, 1)} ${speedUnit}`,
       icon: GaugeIcon,
       color: Theme.success,
     },
     {
       key: "maxSpeed",
-      label: t("driving.maxSpeed"),
+      label: t("trips.maxSpeed"),
       value: `${formatTripSpeed(trip.maxSpeedMps, isRTL, useMiles, 1)} ${speedUnit}`,
       icon: GaugeIcon,
       color: Theme.orange,
@@ -243,11 +243,11 @@ export default function TripDetailsScreen() {
             name="name"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                label={t("driving.tripName")}
+                label={t("trips.tripName")}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={t("driving.tripNamePlaceholder")}
+                placeholder={t("trips.tripNamePlaceholder")}
                 maxLength={100}
                 error={errors.name?.message}
               />
@@ -255,7 +255,7 @@ export default function TripDetailsScreen() {
           />
         ) : (
           <Text style={styles.tripName}>
-            {trip.name || t("driving.unnamedTrip")}
+            {trip.name || t("trips.unnamedTrip")}
           </Text>
         )}
       </View>
@@ -263,12 +263,12 @@ export default function TripDetailsScreen() {
       <View style={styles.summaryCard}>
         <DoubleLabel
           topLabel={formatTripDateTime(trip.startedAt, isRTL)}
-          bottomLabel={t("driving.startTrip")}
+          bottomLabel={t("trips.startTrip")}
           size="small"
         />
         <DoubleLabel
           topLabel={trip.endedAt ? formatTripDateTime(trip.endedAt, isRTL) : ""}
-          bottomLabel={t("driving.endTrip")}
+          bottomLabel={t("trips.endTrip")}
           size="small"
         />
       </View>
@@ -300,7 +300,7 @@ export default function TripDetailsScreen() {
             name="startOdometer"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                label={t("driving.startOdometer")}
+                label={t("trips.startOdometer")}
                 value={value}
                 keyboardType="number-pad"
                 maxLength={15}
@@ -315,7 +315,7 @@ export default function TripDetailsScreen() {
             name="endOdometer"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                label={t("driving.finalOdometer")}
+                label={t("trips.finalOdometer")}
                 value={value}
                 keyboardType="number-pad"
                 maxLength={15}
@@ -329,9 +329,7 @@ export default function TripDetailsScreen() {
       ) : (
         <View style={styles.odometerCard}>
           <View style={styles.odometerRow}>
-            <Text style={styles.odometerLabel}>
-              {t("driving.startOdometer")}
-            </Text>
+            <Text style={styles.odometerLabel}>{t("trips.startOdometer")}</Text>
             <Text style={styles.odometerValue}>
               {trip.startOdometer === null
                 ? "—"
@@ -339,9 +337,7 @@ export default function TripDetailsScreen() {
             </Text>
           </View>
           <View style={styles.odometerRow}>
-            <Text style={styles.odometerLabel}>
-              {t("driving.finalOdometer")}
-            </Text>
+            <Text style={styles.odometerLabel}>{t("trips.finalOdometer")}</Text>
             <Text style={styles.odometerValue}>
               {trip.endOdometer === null
                 ? "—"
@@ -359,11 +355,11 @@ export default function TripDetailsScreen() {
               name="startLocationName"
               render={({ field: { value, onChange, onBlur } }) => (
                 <Input
-                  label={t("driving.startLocation")}
+                  label={t("trips.startLocation")}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  placeholder={t("driving.locationNamePlaceholder")}
+                  placeholder={t("trips.locationNamePlaceholder")}
                   maxLength={160}
                   error={errors.startLocationName?.message}
                 />
@@ -374,11 +370,11 @@ export default function TripDetailsScreen() {
               name="endLocationName"
               render={({ field: { value, onChange, onBlur } }) => (
                 <Input
-                  label={t("driving.endLocation")}
+                  label={t("trips.endLocation")}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  placeholder={t("driving.locationNamePlaceholder")}
+                  placeholder={t("trips.locationNamePlaceholder")}
                   maxLength={160}
                   error={errors.endLocationName?.message}
                 />
@@ -389,18 +385,16 @@ export default function TripDetailsScreen() {
           <>
             <View style={styles.locationRow}>
               <Text style={styles.locationLabel}>
-                {t("driving.startLocation")}
+                {t("trips.startLocation")}
               </Text>
               <Text style={[styles.locationValue]}>
-                {trip.startLocationName || t("driving.locationNameEmpty")}
+                {trip.startLocationName || t("trips.locationNameEmpty")}
               </Text>
             </View>
             <View style={styles.locationRow}>
-              <Text style={styles.locationLabel}>
-                {t("driving.endLocation")}
-              </Text>
+              <Text style={styles.locationLabel}>{t("trips.endLocation")}</Text>
               <Text style={[styles.locationValue]}>
-                {trip.endLocationName || t("driving.locationNameEmpty")}
+                {trip.endLocationName || t("trips.locationNameEmpty")}
               </Text>
             </View>
           </>
@@ -414,11 +408,11 @@ export default function TripDetailsScreen() {
             name="note"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                label={t("driving.tripDescription")}
+                label={t("trips.tripDescription")}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={t("driving.tripDescriptionPlaceholder")}
+                placeholder={t("trips.tripDescriptionPlaceholder")}
                 multiline
                 maxLength={2000}
                 error={errors.note?.message}
@@ -428,9 +422,9 @@ export default function TripDetailsScreen() {
           />
         ) : (
           <>
-            <Text style={styles.noteLabel}>{t("driving.tripDescription")}</Text>
+            <Text style={styles.noteLabel}>{t("trips.tripDescription")}</Text>
             <Text style={styles.noteValue}>
-              {trip.note || t("driving.tripDescriptionEmpty")}
+              {trip.note || t("trips.tripDescriptionEmpty")}
             </Text>
           </>
         )}
@@ -438,13 +432,13 @@ export default function TripDetailsScreen() {
 
       <View style={styles.secondaryStats}>
         <View style={styles.secondaryItem}>
-          <Text style={styles.secondaryLabel}>{t("driving.movingTime")}</Text>
+          <Text style={styles.secondaryLabel}>{t("trips.movingTime")}</Text>
           <Text style={styles.secondaryValue}>
             {formatTripDuration(trip.movingSeconds, isRTL)}
           </Text>
         </View>
         <View style={styles.secondaryItem}>
-          <Text style={styles.secondaryLabel}>{t("driving.stops")}</Text>
+          <Text style={styles.secondaryLabel}>{t("trips.stops")}</Text>
           <Text style={styles.secondaryValue}>
             {formatTripNumber(trip.stopCount, isRTL)}
           </Text>
@@ -471,13 +465,13 @@ export default function TripDetailsScreen() {
       ) : (
         <View style={styles.actions}>
           <Button
-            title={t("driving.editTrip")}
+            title={t("trips.editTrip")}
             onPress={startEditing}
             variant="subtle"
             style={styles.actionButton}
           />
           <Button
-            title={t("driving.shareTrip")}
+            title={t("trips.shareTrip")}
             onPress={() => void handleShare()}
             loading={isSharing}
             disabled={isDeleting}
@@ -485,7 +479,7 @@ export default function TripDetailsScreen() {
             style={styles.actionButton}
           />
           <Button
-            title={t("driving.deleteTrip")}
+            title={t("trips.deleteTrip")}
             variant="subtle"
             color="red"
             onPress={() => setDeleteVisible(true)}
@@ -496,8 +490,8 @@ export default function TripDetailsScreen() {
       )}
       <ConfirmationDialog
         visible={deleteVisible}
-        message={t("driving.confirmDeleteTrip")}
-        confirmText={t("driving.deleteTrip")}
+        message={t("trips.confirmDeleteTrip")}
+        confirmText={t("trips.deleteTrip")}
         onConfirm={() => void handleDelete()}
         onCancel={() => setDeleteVisible(false)}
       />

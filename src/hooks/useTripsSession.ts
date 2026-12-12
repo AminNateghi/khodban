@@ -63,7 +63,7 @@ function resolveIdleSpeed(
   return distance / deltaSeconds;
 }
 
-export function useDrivingSession() {
+export function useTripsSession() {
   const { t } = useTranslation();
   const tripState = useSyncExternalStore(
     subscribeTripTracking,
@@ -96,12 +96,12 @@ export function useDrivingSession() {
     DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS;
 
   const notificationOptionsRef = useRef<StartTripOptions>({
-    notificationTitle: t("driving.trackingNotificationTitle"),
-    notificationBody: t("driving.trackingNotificationBody"),
+    notificationTitle: t("trips.trackingNotificationTitle"),
+    notificationBody: t("trips.trackingNotificationBody"),
   });
   notificationOptionsRef.current = {
-    notificationTitle: t("driving.trackingNotificationTitle"),
-    notificationBody: t("driving.trackingNotificationBody"),
+    notificationTitle: t("trips.trackingNotificationTitle"),
+    notificationBody: t("trips.trackingNotificationBody"),
   };
 
   useEffect(() => {
@@ -264,26 +264,20 @@ export function useDrivingSession() {
           if (error.code === "services-disabled") {
             setGpsStatus("services-disabled");
             Alert.alert(
-              t("driving.servicesDisabledTitle"),
-              t("driving.servicesDisabled"),
+              t("trips.servicesDisabledTitle"),
+              t("trips.servicesDisabled"),
             );
           } else if (error.code === "foreground-permission-denied") {
             setGpsStatus("denied");
             Alert.alert(
-              t("driving.permissionTitle"),
-              t("driving.permissionDenied"),
+              t("trips.permissionTitle"),
+              t("trips.permissionDenied"),
             );
           } else {
-            Alert.alert(
-              t("driving.startFailed"),
-              t("driving.startFailedMessage"),
-            );
+            Alert.alert(t("trips.startFailed"), t("trips.startFailedMessage"));
           }
         } else {
-          Alert.alert(
-            t("driving.startFailed"),
-            t("driving.startFailedMessage"),
-          );
+          Alert.alert(t("trips.startFailed"), t("trips.startFailedMessage"));
         }
         setGpsAttempt((attempt) => attempt + 1);
         return false;
@@ -305,7 +299,7 @@ export function useDrivingSession() {
         const completedTrip = await endTrip(finalOdometer);
         if (completedTrip) {
           setBackgroundIssue(null);
-          Toast({ text: t("driving.tripSaved"), type: "success" });
+          Toast({ text: t("trips.tripSaved"), type: "success" });
           await queryClient.invalidateQueries({
             queryKey: tripQueryKey.list,
           });
@@ -313,7 +307,7 @@ export function useDrivingSession() {
         return completedTrip;
       } catch (error) {
         console.error("Could not end trip", error);
-        Alert.alert(t("driving.endFailed"), t("driving.endFailedMessage"));
+        Alert.alert(t("trips.endFailed"), t("trips.endFailedMessage"));
         setGpsAttempt((attempt) => attempt + 1);
         return null;
       } finally {

@@ -20,7 +20,7 @@ import { FloatButton } from "@/components/FloatButton";
 import { TripOdometerModal } from "@/components/forms/TripOdometerModal";
 import { Text } from "@/components/Text";
 import { GlobalStyles, Theme } from "@/constants";
-import { useDrivingSession } from "@/hooks/useDrivingSession";
+import { useTripsSession } from "@/hooks/useTripsSession";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
 import { useTrips } from "@/repositories/trip-repository";
@@ -32,11 +32,12 @@ import {
   isMilesDistanceUnit,
   speedUnitLabel,
 } from "@/utils/trip-format";
+import { EmptyState } from "@/components/EmptyState";
 
-export default function DrivingScreen() {
+export default function TripsScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
   const navigation = useNavigation();
-  const session = useDrivingSession();
+  const session = useTripsSession();
   const {
     data: trips,
     isError: tripsFailed,
@@ -50,16 +51,18 @@ export default function DrivingScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: t("menus.driving"),
+      title: t("menus.trips"),
       headerLargeTitle: true,
       headerTitleAlign: "center",
+      headerLeft: () => <></>,
+      headerRight: () => <></>,
     });
   }, [navigation, t]);
 
   const handleStart = async (startOdometer: number) => {
     if (await session.start(startOdometer)) {
       setStartVisible(false);
-      router.push("/driving/active");
+      router.push("/trips/active");
     }
   };
 
@@ -67,9 +70,9 @@ export default function DrivingScreen() {
     <View style={[styles.wrapper, isRTL && GlobalStyles.rtl]}>
       {session.activeTrip && (
         <Button
-          title={t("driving.activeTripInProgress")}
+          title={t("trips.activeTripInProgress")}
           color="green"
-          onPress={() => router.push("/driving/active")}
+          onPress={() => router.push("/trips/active")}
           style={styles.activeTripButton}
         />
       )}
@@ -77,7 +80,7 @@ export default function DrivingScreen() {
       {session.isHydrated && !session.activeTrip && !vehicle?.sold && (
         <FloatButton
           icon={PlayIcon}
-          text={t("driving.startTrip")}
+          text={t("trips.startTrip")}
           color={Theme.road}
           placement={isRTL ? "left" : "right"}
           onPress={() => setStartVisible(true)}
@@ -89,9 +92,6 @@ export default function DrivingScreen() {
         keyExtractor={(trip) => String(trip.id)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <Text style={styles.sectionTitle}>{t("driving.recentTrips")}</Text>
-        }
         renderItem={({ item: trip }) => (
           <Pressable
             style={({ pressed }) => [
@@ -100,12 +100,12 @@ export default function DrivingScreen() {
             ]}
             onPress={() =>
               router.push({
-                pathname: "/driving/[id]",
+                pathname: "/trips/[id]",
                 params: { id: String(trip.id) },
               })
             }
             accessibilityRole="button"
-            accessibilityLabel={`${t("driving.tripDetails")}, ${formatTripDateTime(trip.startedAt, isRTL)}`}
+            accessibilityLabel={`${t("trips.tripDetails")}, ${formatTripDateTime(trip.startedAt, isRTL)}`}
           >
             <View style={styles.tripIcon}>
               <RoadIcon size={20} color={Theme.road} />
@@ -142,23 +142,21 @@ export default function DrivingScreen() {
           ) : tripsFailed ? (
             <View style={styles.emptyTrips}>
               <Text style={styles.emptyDescription}>
-                {t("driving.tripsLoadFailed")}
+                {t("trips.tripsLoadFailed")}
               </Text>
               <Button
-                title={t("driving.retry")}
+                title={t("trips.retry")}
                 variant="subtle"
                 onPress={() => void refetchTrips()}
                 style={styles.retryButton}
               />
             </View>
           ) : (
-            <View style={styles.emptyTrips}>
-              <MapPinIcon size={28} color={Theme.textMuted} />
-              <Text style={styles.emptyTitle}>{t("driving.noTrips")}</Text>
-              <Text style={styles.emptyDescription}>
-                {t("driving.noTripsDescription")}
-              </Text>
-            </View>
+            <EmptyState
+              icon={MapPinIcon}
+              title={t("trips.noTrips")}
+              subtitle={t("trips.noTripsDescription")}
+            />
           )
         }
         ListFooterComponent={<View style={styles.bottomSpacer} />}
@@ -166,11 +164,11 @@ export default function DrivingScreen() {
 
       <TripOdometerModal
         visible={startVisible}
-        title={t("driving.startOdometer")}
-        description={t("driving.startOdometerDescription")}
-        label={t("driving.currentOdometer")}
+        title={t("trips.startOdometer")}
+        description={t("trips.startOdometerDescription")}
+        label={t("trips.currentOdometer")}
         value={0}
-        confirmText={t("driving.startTrip")}
+        confirmText={t("trips.startTrip")}
         loading={session.isStarting}
         onConfirm={(startOdometer) => void handleStart(startOdometer)}
         onCancel={() => setStartVisible(false)}
@@ -188,12 +186,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 16,
     paddingBottom: 92,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: Theme.text,
-    marginBottom: 10,
   },
   activeTripButton: {
     marginHorizontal: 16,
@@ -248,11 +240,6 @@ const styles = StyleSheet.create({
     paddingVertical: 22,
     paddingHorizontal: 16,
     gap: 6,
-  },
-  emptyTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: Theme.text,
   },
   emptyDescription: {
     fontSize: 12,

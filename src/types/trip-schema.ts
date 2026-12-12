@@ -26,7 +26,7 @@ export const tripSchema = (t: (key: TranslationKey) => string) =>
       note: z.string(),
     })
     .superRefine((trip, context) => {
-      const message = t("driving.invalidTripOdometer");
+      const message = t("trips.invalidTripOdometer");
       const startOdometer = parseOdometerDraft(trip.startOdometer);
       const endOdometer = parseOdometerDraft(trip.endOdometer);
 

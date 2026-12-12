@@ -47,7 +47,7 @@
     "reminders": "Reminders",
     "settings": "Settings",
     "vehicles": "Vehicles",
-    "driving": "Trips"
+    "trips": "Trips"
   },
   "timeline": {
     "emptyTitle": "No Timeline Entries",
@@ -347,7 +347,7 @@
     "odometer": "Odometer)",
     "odometerPlaceholder": "e.g. 12000"
   },
-  "driving": {
+  "trips": {
     "gpsSpeed": "GPS speed",
     "live": "Live",
     "tracking": "Recording",
