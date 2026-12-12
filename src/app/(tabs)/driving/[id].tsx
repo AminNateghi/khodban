@@ -8,6 +8,8 @@ import {
 } from "lucide-react-native";
 import { useLayoutEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/Button";
 import { ConfirmationDialog } from "@/components/ConfirmationDialog";
 import { Toast } from "@/components/CustomToast";
@@ -30,18 +32,23 @@ import {
   isMilesDistanceUnit,
   speedUnitLabel,
 } from "@/utils/trip-format";
-import { convertPersianNumberToEnglish } from "@/utils/number-format";
+import {
+  parseOdometerDraft,
+  type TripFormData,
+  tripSchema,
+} from "@/types/trip-schema";
 import { exportTripToCsv } from "@/utils/trip-export";
 import { DoubleLabel } from "@/components/DoubleLabel";
 import { IconButton } from "@/components/IconButton";
 
-function parseOdometer(value: string): number | null | undefined {
-  const normalized = convertPersianNumberToEnglish(value.trim());
-  if (normalized === "") return null;
-
-  const reading = /^\d+$/.test(normalized) ? Number(normalized) : Number.NaN;
-  return Number.isSafeInteger(reading) ? reading : undefined;
-}
+const defaultTripValues = {
+  name: "",
+  startOdometer: "",
+  endOdometer: "",
+  startLocationName: "",
+  endLocationName: "",
+  note: "",
+};
 
 export default function TripDetailsScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -56,13 +63,15 @@ export default function TripDetailsScreen() {
   const [isSharing, setIsSharing] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [nameDraft, setNameDraft] = useState("");
-  const [startOdometerDraft, setStartOdometerDraft] = useState("");
-  const [endOdometerDraft, setEndOdometerDraft] = useState("");
-  const [startLocationDraft, setStartLocationDraft] = useState("");
-  const [endLocationDraft, setEndLocationDraft] = useState("");
-  const [noteDraft, setNoteDraft] = useState("");
-  const [invalidReadings, setInvalidReadings] = useState(false);
+  const {
+    control,
+    reset,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(tripSchema(t)),
+    defaultValues: defaultTripValues,
+  });
   const useMiles = isMilesDistanceUnit(vehicle?.distanceUnit);
   const speedUnit = speedUnitLabel(useMiles);
 
@@ -118,46 +127,35 @@ export default function TripDetailsScreen() {
 
   const startEditing = () => {
     if (!trip) return;
-    setNameDraft(trip.name ?? "");
-    setStartOdometerDraft(
-      trip.startOdometer === null ? "" : String(trip.startOdometer),
-    );
-    setEndOdometerDraft(
-      trip.endOdometer === null ? "" : String(trip.endOdometer),
-    );
-    setStartLocationDraft(trip.startLocationName ?? "");
-    setEndLocationDraft(trip.endLocationName ?? "");
-    setNoteDraft(trip.note ?? "");
-    setInvalidReadings(false);
+    reset({
+      name: trip.name ?? "",
+      startOdometer:
+        trip.startOdometer === null ? "" : String(trip.startOdometer),
+      endOdometer: trip.endOdometer === null ? "" : String(trip.endOdometer),
+      startLocationName: trip.startLocationName ?? "",
+      endLocationName: trip.endLocationName ?? "",
+      note: trip.note ?? "",
+    });
     setIsEditing(true);
   };
 
-  const handleUpdate = async () => {
+  const cancelEditing = () => {
+    reset(defaultTripValues);
+    setIsEditing(false);
+  };
+
+  const handleUpdate = async (values: TripFormData) => {
     if (!trip) return;
 
-    const startOdometer = parseOdometer(startOdometerDraft);
-    const endOdometer = parseOdometer(endOdometerDraft);
-    if (
-      startOdometer === undefined ||
-      endOdometer === undefined ||
-      (startOdometer !== null &&
-        endOdometer !== null &&
-        endOdometer < startOdometer)
-    ) {
-      setInvalidReadings(true);
-      return;
-    }
-
-    setInvalidReadings(false);
     try {
       await updateTrip({
         id: trip.id,
-        name: nameDraft.trim() || null,
-        startOdometer,
-        endOdometer,
-        startLocationName: startLocationDraft.trim() || null,
-        endLocationName: endLocationDraft.trim() || null,
-        note: noteDraft.trim() || null,
+        name: values.name.trim() || null,
+        startOdometer: parseOdometerDraft(values.startOdometer),
+        endOdometer: parseOdometerDraft(values.endOdometer),
+        startLocationName: values.startLocationName.trim() || null,
+        endLocationName: values.endLocationName.trim() || null,
+        note: values.note.trim() || null,
       });
       setIsEditing(false);
       Toast({ text: t("driving.tripUpdated"), type: "success" });
@@ -240,12 +238,20 @@ export default function TripDetailsScreen() {
     >
       <View style={styles.tripNameCard}>
         {isEditing ? (
-          <Input
-            label={t("driving.tripName")}
-            value={nameDraft}
-            onChangeText={setNameDraft}
-            placeholder={t("driving.tripNamePlaceholder")}
-            maxLength={100}
+          <Controller
+            control={control}
+            name="name"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Input
+                label={t("driving.tripName")}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder={t("driving.tripNamePlaceholder")}
+                maxLength={100}
+                error={errors.name?.message}
+              />
+            )}
           />
         ) : (
           <Text style={styles.tripName}>
@@ -289,28 +295,35 @@ export default function TripDetailsScreen() {
 
       {isEditing ? (
         <View style={styles.odometerCard}>
-          <Input
-            label={t("driving.startOdometer")}
-            value={startOdometerDraft}
-            keyboardType="number-pad"
-            maxLength={15}
-            onChangeText={(value) => {
-              setInvalidReadings(false);
-              setStartOdometerDraft(value);
-            }}
+          <Controller
+            control={control}
+            name="startOdometer"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Input
+                label={t("driving.startOdometer")}
+                value={value}
+                keyboardType="number-pad"
+                maxLength={15}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                error={errors.startOdometer?.message}
+              />
+            )}
           />
-          <Input
-            label={t("driving.finalOdometer")}
-            value={endOdometerDraft}
-            keyboardType="number-pad"
-            maxLength={15}
-            error={
-              invalidReadings ? t("driving.invalidTripOdometer") : undefined
-            }
-            onChangeText={(value) => {
-              setInvalidReadings(false);
-              setEndOdometerDraft(value);
-            }}
+          <Controller
+            control={control}
+            name="endOdometer"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Input
+                label={t("driving.finalOdometer")}
+                value={value}
+                keyboardType="number-pad"
+                maxLength={15}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                error={errors.endOdometer?.message}
+              />
+            )}
           />
         </View>
       ) : (
@@ -341,19 +354,35 @@ export default function TripDetailsScreen() {
       <View style={styles.locationsCard}>
         {isEditing ? (
           <>
-            <Input
-              label={t("driving.startLocation")}
-              value={startLocationDraft}
-              onChangeText={setStartLocationDraft}
-              placeholder={t("driving.locationNamePlaceholder")}
-              maxLength={160}
+            <Controller
+              control={control}
+              name="startLocationName"
+              render={({ field: { value, onChange, onBlur } }) => (
+                <Input
+                  label={t("driving.startLocation")}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder={t("driving.locationNamePlaceholder")}
+                  maxLength={160}
+                  error={errors.startLocationName?.message}
+                />
+              )}
             />
-            <Input
-              label={t("driving.endLocation")}
-              value={endLocationDraft}
-              onChangeText={setEndLocationDraft}
-              placeholder={t("driving.locationNamePlaceholder")}
-              maxLength={160}
+            <Controller
+              control={control}
+              name="endLocationName"
+              render={({ field: { value, onChange, onBlur } }) => (
+                <Input
+                  label={t("driving.endLocation")}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder={t("driving.locationNamePlaceholder")}
+                  maxLength={160}
+                  error={errors.endLocationName?.message}
+                />
+              )}
             />
           </>
         ) : (
@@ -380,14 +409,22 @@ export default function TripDetailsScreen() {
 
       <View style={styles.noteCard}>
         {isEditing ? (
-          <Input
-            label={t("driving.tripDescription")}
-            value={noteDraft}
-            onChangeText={setNoteDraft}
-            placeholder={t("driving.tripDescriptionPlaceholder")}
-            multiline
-            maxLength={2000}
-            style={[styles.noteInput, isRTL && GlobalStyles.rtl]}
+          <Controller
+            control={control}
+            name="note"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <Input
+                label={t("driving.tripDescription")}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder={t("driving.tripDescriptionPlaceholder")}
+                multiline
+                maxLength={2000}
+                error={errors.note?.message}
+                style={[styles.noteInput, isRTL && GlobalStyles.rtl]}
+              />
+            )}
           />
         ) : (
           <>
@@ -418,7 +455,7 @@ export default function TripDetailsScreen() {
         <View style={styles.actions}>
           <Button
             title={t("common.save")}
-            onPress={() => void handleUpdate()}
+            onPress={handleSubmit(handleUpdate)}
             loading={isUpdating}
             disabled={isSharing || isDeleting}
             style={styles.actionButton}
@@ -426,10 +463,7 @@ export default function TripDetailsScreen() {
           <Button
             title={t("common.cancel")}
             variant="subtle"
-            onPress={() => {
-              setInvalidReadings(false);
-              setIsEditing(false);
-            }}
+            onPress={cancelEditing}
             disabled={isUpdating}
             style={styles.actionButton}
           />
