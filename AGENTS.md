@@ -8,9 +8,57 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
+## 1. Package Management
+
+- Always use pnpm.
+- Never use npm or yarn.
+- Use `pnpm install` to install dependencies.
+- Use `pnpm add` to add dependencies.
+- Use `pnpm remove` to remove dependencies.
+
+## 2. Validation
+
+- Use the `react-hook-form` library for forms.
+- Always use `Zod` for runtime data validation.
+- Never rely exclusively on TypeScript types for runtime validation.
+- Validate API request bodies, environment variables, and external data.
+- Infer TypeScript types from Zod schemas using z.infer.
+
+## 3. TypeScript
+
+- Use TypeScript for all application code.
+- Avoid `any`.
+- Prefer explicit types and interfaces.
+- Enable strict TypeScript checks.
+- Never suppress TypeScript errors without a documented reason.
+
+## 4. Code Quality
+
+- Follow existing project architecture and conventions.
+- Prefer small, reusable functions.
+- Avoid unnecessary dependencies.
+- Do not duplicate existing functionality.
+- Keep implementations simple and maintainable.
+
+## 5. Testing
+
+- Add tests for new functionality.
+- Update existing tests when behavior changes.
+- Run relevant tests before considering a task complete.
+- Never claim tests passed without actually running them.
+- use `node:test`
+
+## 6. Before Completing a Task
+
+- Run the relevant lint command.
+- Run TypeScript type checking.
+- Run relevant tests.
+- Summarize changed files and decisions.
+- Report any checks that could not be completed.
+
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+Use `npx` and `pnpm` for package
 
 ```bash
 pnx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
@@ -20,8 +68,6 @@ pnx tsc --noEmit            # typecheck
 pnx expo-doctor             # diagnose dependency and config issues
 pnx expo install --fix      # fix incompatible package versions
 ```
-
-Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
