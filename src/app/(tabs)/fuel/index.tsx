@@ -59,7 +59,7 @@ export default function FuelScreen() {
           icon={PlusIcon}
           text={t("fuel.createTitle")}
           color={Theme.orange}
-          placement={isRTL ? "left" : "right"}
+          placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => navigateOnce(() => router.push("/fuel/form"))}
         />
       )}

@@ -13,6 +13,7 @@ import { Text } from "@/components/Text";
 import { queryClient } from "@/utils/query-client";
 import { db } from "@/db";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { TripFullscreenProvider } from "@/hooks/useTabBarFullscreen";
 import {
   SafeAreaProvider,
   initialWindowMetrics,
@@ -133,7 +134,9 @@ export default function RootLayout() {
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
           <QueryClientProvider client={queryClient}>
-            <Stack screenOptions={{ headerShown: false }} />
+            <TripFullscreenProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </TripFullscreenProvider>
             <StatusBar style="auto" animated />
           </QueryClientProvider>
         </ThemeProvider>

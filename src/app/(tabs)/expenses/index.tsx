@@ -42,7 +42,7 @@ export default function ExpensesScreen() {
           icon={PlusIcon}
           text={t("expenses.createTitle")}
           color={Theme.violet}
-          placement={isRTL ? "left" : "right"}
+          placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => navigateOnce(() => router.push("/expenses/form"))}
         />
       )}

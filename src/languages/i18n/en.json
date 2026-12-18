@@ -349,6 +349,8 @@
   },
   "trips": {
     "gpsSpeed": "GPS speed",
+    "enterFullscreen": "Full screen",
+    "exitFullscreen": "",
     "live": "Live",
     "tracking": "Recording",
     "waitingForGps": "Waiting for GPS signal…",

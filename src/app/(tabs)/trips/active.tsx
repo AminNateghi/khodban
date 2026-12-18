@@ -4,11 +4,12 @@ import {
   ArrowRightIcon,
   ClockIcon,
   GaugeIcon,
+  MaximizeIcon,
   MapPinIcon,
   SquareIcon,
   TriangleAlertIcon,
 } from "lucide-react-native";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -22,6 +23,7 @@ import { SpeedGauge } from "@/components/SpeedGauge";
 import { Text } from "@/components/Text";
 import { GlobalStyles, Theme } from "@/constants";
 import { useTripsSession } from "@/hooks/useTripsSession";
+import { useTripFullscreen } from "@/hooks/useTabBarFullscreen";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
 import {
@@ -40,6 +42,7 @@ export default function ActiveTripScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
   const navigation = useNavigation();
   const session = useTripsSession();
+  const { isFullscreen, setIsFullscreen } = useTripFullscreen();
   const { width, height } = useWindowDimensions();
   const { data: vehicle } = useActiveVehicle();
   const hasNavigatedToDetails = useRef(false);
@@ -48,14 +51,23 @@ export default function ActiveTripScreen() {
   const activeTrip = session.activeTrip;
   const isLandscape = width > height && width >= 600;
 
+  const toggleFullscreen = useCallback(() => {
+    setIsFullscreen((current) => !current);
+  }, [setIsFullscreen]);
+
   useLayoutEffect(() => {
     navigation.setOptions({
+      headerShown: !isFullscreen,
       title: t("trips.tripInProgress"),
       headerLargeTitle: false,
       headerTitleAlign: "center",
       headerLeft: () =>
         isRTL ? (
-          <></>
+          <IconButton
+            label={t("trips.enterFullscreen")}
+            icon={<MaximizeIcon />}
+            onPress={toggleFullscreen}
+          />
         ) : (
           <IconButton icon={<ArrowLeftIcon />} onPress={() => router.back()} />
         ),
@@ -63,10 +75,21 @@ export default function ActiveTripScreen() {
         isRTL ? (
           <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
         ) : (
-          <></>
+          <IconButton
+            label={t("trips.enterFullscreen")}
+            icon={<MaximizeIcon />}
+            onPress={toggleFullscreen}
+          />
         ),
     });
-  }, [navigation, t, isRTL]);
+  }, [navigation, t, isRTL, isFullscreen, toggleFullscreen]);
+
+  useEffect(
+    () => () => {
+      setIsFullscreen(false);
+    },
+    [setIsFullscreen],
+  );
 
   useEffect(() => {
     if (
@@ -278,9 +301,17 @@ export default function ActiveTripScreen() {
         icon={SquareIcon}
         text={t("trips.endTrip")}
         color={Theme.danger}
-        placement={isRTL ? "left" : "right"}
+        placement={isRTL ? "bottomLeft" : "bottomRight"}
         onPress={() => void handleFinish()}
       />
+      {isFullscreen && (
+        <FloatButton
+          icon={MaximizeIcon}
+          color={Theme.primary}
+          placement={isRTL ? "topLeft" : "topRight"}
+          onPress={toggleFullscreen}
+        />
+      )}
     </View>
   );
 }

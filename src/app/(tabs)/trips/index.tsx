@@ -82,7 +82,7 @@ export default function TripsScreen() {
           icon={PlayIcon}
           text={t("trips.startTrip")}
           color={Theme.road}
-          placement={isRTL ? "left" : "right"}
+          placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => setStartVisible(true)}
         />
       )}

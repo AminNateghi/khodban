@@ -61,7 +61,7 @@ export default function RemindersScreen() {
           icon={PlusIcon}
           text={t("reminders.createTitle")}
           color={Theme.green}
-          placement={isRTL ? "left" : "right"}
+          placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => navigateOnce(() => router.push("/reminders/form"))}
         />
       )}

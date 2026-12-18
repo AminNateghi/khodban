@@ -55,7 +55,7 @@ export default function VehiclesScreen() {
         icon={PlusIcon}
         text={t("vehicles.createTitle")}
         color={Theme.primary}
-        placement={isRTL ? "left" : "right"}
+        placement={isRTL ? "bottomLeft" : "bottomRight"}
         onPress={() => navigateOnce(() => router.push("/vehicles/form"))}
       />
       <FlatList

@@ -9,6 +9,7 @@ import {
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppFontFamily } from "@/hooks/useAppFontFamily";
+import { useTripFullscreen } from "@/hooks/useTabBarFullscreen";
 import { useTranslation } from "@/languages/useTranslation";
 import { Theme } from "@/constants";
 
@@ -18,6 +19,7 @@ export default function TabLayout() {
   const { t, isRTL } = useTranslation();
   const fontFamily = useAppFontFamily();
   const insets = useSafeAreaInsets();
+  const { isFullscreen } = useTripFullscreen();
 
   const segments = useSegments() as string[];
   const isFormScreen =
@@ -34,7 +36,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: Theme.primary,
         tabBarInactiveTintColor: Theme.textMuted,
         tabBarStyle: {
-          display: isFormScreen ? "none" : "flex", //  Hide dynamically tabs bar in forms/onboarding screen
+          display: isFormScreen || isFullscreen ? "none" : "flex", // Hide dynamically tabs bar in forms/onboarding/full-screen mode
           backgroundColor: Theme.surface,
           borderTopColor: Theme.borderLight,
           paddingTop: 0,

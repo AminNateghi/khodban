@@ -349,6 +349,8 @@
   },
   "trips": {
     "gpsSpeed": "سرعت GPS",
+    "enterFullscreen": "تمام‌صفحه",
+    "exitFullscreen": "",
     "live": "زنده",
     "tracking": "در حال ثبت",
     "waitingForGps": "در انتظار سیگنال GPS…",

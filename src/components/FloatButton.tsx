@@ -7,7 +7,8 @@ interface FloatButton {
   icon: LucideIcon;
   text?: string;
   color?: string;
-  placement?: "left" | "right";
+  textPlacement?: "left" | "right";
+  placement?: "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
   style?: ViewStyle;
   onPress: () => void;
 }
@@ -17,9 +18,10 @@ const foregroundColor = "#ffffff";
 export function FloatButton({
   text,
   color = Theme.primary,
-  placement = "left",
+  placement = "bottomLeft",
   style,
   icon: Icon,
+  textPlacement = "left",
   onPress,
 }: FloatButton) {
   return (
@@ -29,19 +31,21 @@ export function FloatButton({
           backgroundColor: color,
           borderColor: color,
         },
-
         text ? styles.buttonWithText : styles.button,
-        placement === "left" ? styles.placementLeft : styles.placementRight,
+        placement === "topLeft" && styles.placementTopLeft,
+        placement === "topRight" && styles.placementTopRight,
+        placement === "bottomLeft" && styles.placementBottomLeft,
+        placement === "bottomRight" && styles.placementBottomRight,
         pressed && styles.pressed,
         style,
       ]}
       onPress={onPress}
     >
-      {placement === "right" && text && (
+      {textPlacement === "right" && text && (
         <Text style={[styles.text, { color: foregroundColor }]}>{text}</Text>
       )}
       <Icon color={foregroundColor} />
-      {placement === "left" && text && (
+      {textPlacement === "left" && text && (
         <Text style={[styles.text, { color: foregroundColor }]}>{text}</Text>
       )}
     </Pressable>
@@ -49,15 +53,22 @@ export function FloatButton({
 }
 
 const styles = StyleSheet.create({
-  placementRight: {
+  placementTopRight: {
+    right: 16,
+    top: 16,
+  },
+  placementTopLeft: {
+    left: 16,
+    top: 16,
+  },
+  placementBottomRight: {
     right: 16,
     bottom: 16,
   },
-  placementLeft: {
+  placementBottomLeft: {
     left: 16,
     bottom: 16,
   },
-
   button: {
     width: 56,
     height: 56,

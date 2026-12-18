@@ -43,7 +43,7 @@ export default function ServicesScreen() {
           icon={PlusIcon}
           text={t("services.createTitle")}
           color={Theme.purple}
-          placement={isRTL ? "left" : "right"}
+          placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => navigateOnce(() => router.push("/services/form"))}
         />
       )}
