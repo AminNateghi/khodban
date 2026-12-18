@@ -1,3 +1,9 @@
+# v2.3.0
+
+- Add Cruise Control to Trips
+- Creating a trip screen layout for a car monitor display
+- Correction of the distance traveled calculation
+
 # v2.2.0
 
 - Add Trips with GPS

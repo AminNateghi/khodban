@@ -1,4 +1,5 @@
 import { router, useNavigation } from "expo-router";
+import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -6,12 +7,26 @@ import {
   GaugeIcon,
   MaximizeIcon,
   MapPinIcon,
+  MinusIcon,
+  PlusIcon,
   SquareIcon,
   TriangleAlertIcon,
+  MinimizeIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  PowerIcon,
+  PowerOffIcon,
 } from "lucide-react-native";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
+  Pressable,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -19,6 +34,7 @@ import {
 } from "react-native";
 import { Button } from "@/components/Button";
 import { FloatButton } from "@/components/FloatButton";
+import { SegmentedButtons } from "@/components/SegmentedButtons";
 import { SpeedGauge } from "@/components/SpeedGauge";
 import { Text } from "@/components/Text";
 import { GlobalStyles, Theme } from "@/constants";
@@ -26,6 +42,12 @@ import { useTripsSession } from "@/hooks/useTripsSession";
 import { useTripFullscreen } from "@/hooks/useTabBarFullscreen";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
+import {
+  adjustCruiseSpeed,
+  CRUISE_SPEED_OPTIONS_KMH,
+  DEFAULT_CRUISE_SPEED_KMH,
+  exceedsCruiseSpeed,
+} from "@/utils/cruise-control";
 import {
   formatTripDateTime,
   formatTripDistance,
@@ -37,6 +59,8 @@ import {
   speedUnitLabel,
 } from "@/utils/trip-format";
 import { IconButton } from "@/components/IconButton";
+
+const CRUISE_ALERT_INTERVAL_MS = 1000;
 
 export default function ActiveTripScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
@@ -50,10 +74,67 @@ export default function ActiveTripScreen() {
   const speedUnit = speedUnitLabel(useMiles);
   const activeTrip = session.activeTrip;
   const isLandscape = width > height && width >= 600;
+  const [cruiseSpeedKmh, setCruiseSpeedKmh] = useState(
+    DEFAULT_CRUISE_SPEED_KMH,
+  );
+  const [isCruiseControlEnabled, setIsCruiseControlEnabled] = useState(true);
+  const [isCruiseAlertMuted, setIsCruiseAlertMuted] = useState(false);
+  const cruiseAlertPlayer = useAudioPlayer(
+    require("@/assets/cruise-alert.wav"),
+  );
+  const cruiseAlertStatus = useAudioPlayerStatus(cruiseAlertPlayer);
+  const instantaneousSpeedKmh =
+    session.currentSpeedMps === null
+      ? null
+      : mpsToDisplaySpeed(session.currentSpeedMps, false);
+  const isOverSpeed =
+    isCruiseControlEnabled &&
+    activeTrip !== null &&
+    exceedsCruiseSpeed(instantaneousSpeedKmh, cruiseSpeedKmh);
 
   const toggleFullscreen = useCallback(() => {
     setIsFullscreen((current) => !current);
   }, [setIsFullscreen]);
+
+  useEffect(() => {
+    if (!isOverSpeed || isCruiseAlertMuted || !cruiseAlertStatus.isLoaded) {
+      if (!isOverSpeed || isCruiseAlertMuted) {
+        cruiseAlertPlayer.pause();
+      }
+      return;
+    }
+
+    let isActive = true;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+    const playAlert = async () => {
+      try {
+        await cruiseAlertPlayer.seekTo(0);
+        if (!isActive) return;
+        cruiseAlertPlayer.play();
+      } catch (error: unknown) {
+        console.error("Could not play cruise speed alert", error);
+        return;
+      }
+
+      if (isActive) {
+        timeout = setTimeout(() => {
+          void playAlert();
+        }, CRUISE_ALERT_INTERVAL_MS);
+      }
+    };
+
+    void playAlert();
+    return () => {
+      isActive = false;
+      if (timeout !== null) clearTimeout(timeout);
+      cruiseAlertPlayer.pause();
+    };
+  }, [
+    isOverSpeed,
+    isCruiseAlertMuted,
+    cruiseAlertPlayer,
+    cruiseAlertStatus.isLoaded,
+  ]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -64,7 +145,7 @@ export default function ActiveTripScreen() {
       headerLeft: () =>
         isRTL ? (
           <IconButton
-            label={t("trips.enterFullscreen")}
+            label={isLandscape ? t("trips.enterFullscreen") : ""}
             icon={<MaximizeIcon />}
             onPress={toggleFullscreen}
           />
@@ -76,13 +157,13 @@ export default function ActiveTripScreen() {
           <IconButton icon={<ArrowRightIcon />} onPress={() => router.back()} />
         ) : (
           <IconButton
-            label={t("trips.enterFullscreen")}
+            label={isLandscape ? t("trips.enterFullscreen") : ""}
             icon={<MaximizeIcon />}
             onPress={toggleFullscreen}
           />
         ),
     });
-  }, [navigation, t, isRTL, isFullscreen, toggleFullscreen]);
+  }, [navigation, t, isRTL, isFullscreen, toggleFullscreen, isLandscape]);
 
   useEffect(
     () => () => {
@@ -203,13 +284,16 @@ export default function ActiveTripScreen() {
               </Text>
             </View>
           </View>
-          <SpeedGauge
-            value={speedValue}
-            unit={speedUnit}
-            progress={gaugeProgress}
-            active={speedMps !== null}
-            accessibilityLabel={`${t("trips.gpsSpeed")}: ${speedValue} ${speedUnit}`}
-          />
+          <View style={styles.speedReadout}>
+            <SpeedGauge
+              value={speedValue}
+              unit={speedUnit}
+              progress={gaugeProgress}
+              active={speedMps !== null}
+              alerting={isOverSpeed}
+              accessibilityLabel={`${t("trips.gpsSpeed")}: ${speedValue} ${speedUnit}`}
+            />
+          </View>
           <View style={styles.speedFooter}>
             <Text style={styles.accuracyText}>
               {t("trips.accuracy")}:{" "}
@@ -227,17 +311,125 @@ export default function ActiveTripScreen() {
         </View>
 
         <View style={isLandscape ? styles.landscapeInfoColumn : undefined}>
-          <View
-            style={[
-              styles.tripHeader,
-              isLandscape && styles.landscapeTripHeader,
-            ]}
-          >
-            <View style={styles.activeDot} />
-            <Text style={styles.tripTitle}>{t("trips.tripInProgress")}</Text>
-            <Text style={styles.tripDate}>
-              {formatTripDateTime(activeTrip.startedAt, isRTL)}
-            </Text>
+          <View style={styles.cruiseCard}>
+            <Text style={styles.cruiseTitle}>{t("trips.cruiseSpeed")}</Text>
+            <View style={styles.cruiseAdjustment}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("trips.decreaseCruiseSpeed")}
+                onPress={() =>
+                  setCruiseSpeedKmh((speed) => adjustCruiseSpeed(speed, -1))
+                }
+                style={({ pressed }) => [
+                  styles.cruiseAdjustButton,
+                  pressed && styles.cruiseAdjustButtonPressed,
+                ]}
+              >
+                <MinusIcon size={20} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("trips.increaseCruiseSpeed")}
+                onPress={() =>
+                  setCruiseSpeedKmh((speed) => adjustCruiseSpeed(speed, 1))
+                }
+                style={({ pressed }) => [
+                  styles.cruiseAdjustButton,
+                  pressed && styles.cruiseAdjustButtonPressed,
+                ]}
+              >
+                <PlusIcon size={20} />
+              </Pressable>
+
+              <View style={styles.cruiseValue}>
+                <Text style={styles.cruiseValueNumber}>
+                  {formatTripNumber(cruiseSpeedKmh, isRTL)}
+                </Text>
+                <Text style={styles.cruiseValueUnit}>km/h</Text>
+              </View>
+
+              <View style={styles.cruiseAlertControls}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t(
+                    isCruiseAlertMuted
+                      ? "trips.unmuteCruiseAlarm"
+                      : "trips.muteCruiseAlarm",
+                  )}
+                  accessibilityState={{ checked: isCruiseAlertMuted }}
+                  onPress={() => setIsCruiseAlertMuted((muted) => !muted)}
+                  style={({ pressed }) => [
+                    styles.cruiseAdjustButton,
+                    {
+                      backgroundColor: !isCruiseAlertMuted
+                        ? Theme.success + 20
+                        : Theme.surface,
+                    },
+                    {
+                      borderColor: !isCruiseAlertMuted
+                        ? Theme.success
+                        : Theme.border,
+                    },
+                    pressed && styles.cruiseAdjustButtonPressed,
+                  ]}
+                >
+                  {isCruiseAlertMuted ? (
+                    <VolumeXIcon size={20} />
+                  ) : (
+                    <Volume2Icon size={20} color={Theme.success} />
+                  )}
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t(
+                    isCruiseControlEnabled
+                      ? "trips.turnCruiseControlOff"
+                      : "trips.turnCruiseControlOn",
+                  )}
+                  accessibilityState={{ checked: isCruiseControlEnabled }}
+                  onPress={() =>
+                    setIsCruiseControlEnabled((enabled) => !enabled)
+                  }
+                  style={({ pressed }) => [
+                    styles.cruiseAdjustButton,
+                    {
+                      backgroundColor: isCruiseControlEnabled
+                        ? Theme.success + 20
+                        : Theme.surface,
+                    },
+                    {
+                      borderColor: isCruiseControlEnabled
+                        ? Theme.success
+                        : Theme.border,
+                    },
+                    pressed && styles.cruiseAdjustButtonPressed,
+                  ]}
+                >
+                  {isCruiseControlEnabled ? (
+                    <PowerIcon size={20} color={Theme.success} />
+                  ) : (
+                    <PowerOffIcon size={20} color={Theme.text} />
+                  )}
+                </Pressable>
+              </View>
+            </View>
+            <SegmentedButtons
+              buttons={CRUISE_SPEED_OPTIONS_KMH.map((speed) => ({
+                label: formatTripNumber(speed, isRTL),
+                value: String(speed),
+              }))}
+              value={String(cruiseSpeedKmh)}
+              size="small"
+              containerStyle={styles.cruiseQuickOptions}
+              onValueChange={(value) => {
+                const selectedSpeed = CRUISE_SPEED_OPTIONS_KMH.find(
+                  (speed) => String(speed) === value,
+                );
+                if (selectedSpeed !== undefined) {
+                  setCruiseSpeedKmh(selectedSpeed);
+                }
+              }}
+            />
           </View>
 
           <View style={styles.metricsGrid}>
@@ -294,6 +486,19 @@ export default function ActiveTripScreen() {
               </View>
             </View>
           ) : null}
+
+          <View
+            style={[
+              styles.tripHeader,
+              isLandscape && styles.landscapeTripHeader,
+            ]}
+          >
+            <View style={styles.activeDot} />
+            <Text style={styles.tripTitle}>{t("trips.tripInProgress")}</Text>
+            <Text style={styles.tripDate}>
+              {formatTripDateTime(activeTrip.startedAt, isRTL)}
+            </Text>
+          </View>
         </View>
       </ScrollView>
 
@@ -306,9 +511,17 @@ export default function ActiveTripScreen() {
       />
       {isFullscreen && (
         <FloatButton
-          icon={MaximizeIcon}
+          icon={MinimizeIcon}
           color={Theme.primary}
-          placement={isRTL ? "topLeft" : "topRight"}
+          placement={
+            isLandscape
+              ? isRTL
+                ? "topLeft"
+                : "topRight"
+              : isRTL
+                ? "bottomRight"
+                : "bottomLeft"
+          }
           onPress={toggleFullscreen}
         />
       )}
@@ -346,6 +559,11 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     marginBottom: 16,
   },
+  speedReadout: {
+    alignItems: "center",
+    borderRadius: 18,
+    overflow: "hidden",
+  },
   landscapeSpeedCard: {
     flex: 1,
     justifyContent: "space-between",
@@ -355,6 +573,64 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     gap: 10,
+  },
+  cruiseCard: {
+    backgroundColor: Theme.surface,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 10,
+  },
+  cruiseTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: Theme.textSecondary,
+    textAlign: "center",
+  },
+  cruiseAdjustment: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginVertical: 8,
+  },
+  cruiseAlertControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  cruiseAdjustButton: {
+    width: 50,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Theme.border,
+    backgroundColor: Theme.background,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cruiseAdjustButtonPressed: {
+    opacity: 0.7,
+  },
+  cruiseValue: {
+    minWidth: 96,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "baseline",
+    gap: 6,
+  },
+  cruiseValueNumber: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: Theme.text,
+  },
+  cruiseValueUnit: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: Theme.textSecondary,
+  },
+  cruiseQuickOptions: {
+    marginBottom: 0,
   },
   speedHeader: {
     flexDirection: "row",
@@ -402,6 +678,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    marginTop: 12,
     marginBottom: 12,
   },
   landscapeTripHeader: {
@@ -425,13 +702,15 @@ const styles = StyleSheet.create({
   },
   metricsGrid: {
     gap: 10,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
   },
   metricCard: {
     backgroundColor: Theme.surface,
     borderRadius: 16,
     padding: 12,
-    flexDirection: "row",
-    alignItems: "center",
+    flex: 1,
     gap: 10,
   },
   metricIcon: {

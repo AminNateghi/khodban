@@ -18,6 +18,7 @@ type Props = {
   unit: string;
   progress: number;
   active: boolean;
+  alerting?: boolean;
   accessibilityLabel: string;
 };
 
@@ -26,6 +27,7 @@ export function SpeedGauge({
   unit,
   progress,
   active,
+  alerting = false,
   accessibilityLabel,
 }: Props) {
   const clampedProgress = Math.min(1, Math.max(0, progress));
@@ -33,7 +35,7 @@ export function SpeedGauge({
 
   return (
     <View
-      style={styles.container}
+      style={[styles.container, alerting && styles.alertingContainer]}
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
     >
@@ -48,7 +50,13 @@ export function SpeedGauge({
         <Path
           d={ARC_PATH}
           fill="none"
-          stroke={active ? Theme.primary : Theme.textMuted}
+          stroke={
+            active
+              ? alerting
+                ? Theme.warning
+                : Theme.primary
+              : Theme.textMuted
+          }
           strokeWidth={16}
           strokeLinecap="round"
           strokeDasharray={`${ARC_LENGTH} ${ARC_LENGTH}`}
@@ -57,10 +65,18 @@ export function SpeedGauge({
       </Svg>
 
       <View style={styles.content} pointerEvents="none">
-        <Text style={[styles.value, !active && styles.inactiveValue]}>
+        <Text
+          style={[
+            styles.value,
+            !active && styles.inactiveValue,
+            alerting && styles.alertingText,
+          ]}
+        >
           {value}
         </Text>
-        <Text style={styles.unit}>{unit}</Text>
+        <Text style={[styles.unit, alerting && styles.alertingText]}>
+          {unit}
+        </Text>
       </View>
     </View>
   );
@@ -73,6 +89,10 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     justifyContent: "center",
     alignItems: "center",
+  },
+  alertingContainer: {
+    backgroundColor: Theme.danger,
+    borderRadius: 18,
   },
   content: {
     position: "absolute",
@@ -90,6 +110,9 @@ const styles = StyleSheet.create({
   },
   inactiveValue: {
     color: Theme.textMuted,
+  },
+  alertingText: {
+    color: Theme.surface,
   },
   unit: {
     marginTop: -2,
