@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `keep_screen_awake_during_trip` integer DEFAULT true NOT NULL;

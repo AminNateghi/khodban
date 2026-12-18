@@ -94,7 +94,10 @@
     "samplingIntervalDescription": "During a trip, your location is recorded at this interval. Shorter intervals are more accurate but use more battery.",
     "samplingIntervalSeconds": "Every {seconds}s",
     "samplingIntervalNote": "This setting applies to your next trip.",
-    "samplingIntervalError": "Could not save the trip tracking setting."
+    "samplingIntervalError": "Could not save the trip tracking setting.",
+    "keepScreenAwakeDuringTrip": "Keep screen on during trip",
+    "keepScreenAwakeDuringTripDescription": "Prevent the screen from turning off while the active trip screen is open.",
+    "keepScreenAwakeSaveError": "Could not save the keep-screen-on setting."
   },
   "database": {
     "title": "Database",

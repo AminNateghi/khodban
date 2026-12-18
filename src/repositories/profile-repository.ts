@@ -128,6 +128,20 @@ export function useSaveTripSamplingInterval() {
   });
 }
 
+export function useSaveKeepScreenAwakeDuringTrip() {
+  return useMutation({
+    mutationFn: async (enabled: boolean) => {
+      await db
+        .update(profileRecords)
+        .set({ keepScreenAwakeDuringTrip: enabled })
+        .where(eq(profileRecords.id, 1));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: profileQueryKey.profile });
+    },
+  });
+}
+
 export function useSaveReminderNotificationsEnabled() {
   return useMutation({
     mutationFn: async (enabled: boolean) => {

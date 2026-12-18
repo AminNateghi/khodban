@@ -3,6 +3,7 @@
 - Add Cruise Control to Trips
 - Creating a trip screen layout for a car monitor display
 - Correction of the distance traveled calculation
+- Keep screen on during trip
 
 # v2.2.0
 
@@ -16,7 +17,7 @@
 
 # v2.0.0
 
-- Rename App from Yadli to Khodban
+- Rename App to Khodban
 - Add Total Cost Input in Fuel Form
 - Move Settings Fields to Vehicle Form
 - Add Chart to Dashboard

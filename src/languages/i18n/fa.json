@@ -94,7 +94,10 @@
     "samplingIntervalDescription": "در طول سفر، موقعیت مکانی با این فاصله زمانی ثبت می‌شود. فاصله‌های کوتاه‌تر دقیق‌تر هستند اما باتری بیشتری مصرف می‌کنند.",
     "samplingIntervalSeconds": "هر {seconds} ثانیه",
     "samplingIntervalNote": "این تنظیم از سفر بعدی اعمال می‌شود.",
-    "samplingIntervalError": "ذخیره تنظیمات ثبت سفر انجام نشد."
+    "samplingIntervalError": "ذخیره تنظیمات ثبت سفر انجام نشد.",
+    "keepScreenAwakeDuringTrip": "روشن ماندن صفحه هنگام سفر",
+    "keepScreenAwakeDuringTripDescription": "تا زمانی که صفحه سفر فعال باز است، صفحه خاموش نمی‌شود.",
+    "keepScreenAwakeSaveError": "ذخیره تنظیم روشن ماندن صفحه انجام نشد."
   },
   "database": {
     "title": "مدیریت پایگاه‌داده برنامه",

@@ -1,5 +1,6 @@
-import { router, useNavigation } from "expo-router";
+import { router, useFocusEffect, useNavigation } from "expo-router";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -29,6 +30,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Platform,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -42,6 +44,7 @@ import { useTripsSession } from "@/hooks/useTripsSession";
 import { useTripFullscreen } from "@/hooks/useTabBarFullscreen";
 import { useTranslation } from "@/languages/useTranslation";
 import { useActiveVehicle } from "@/repositories/active-vehicle";
+import { useGetProfile } from "@/repositories/profile-repository";
 import {
   adjustCruiseSpeed,
   CRUISE_SPEED_OPTIONS_KMH,
@@ -61,11 +64,13 @@ import {
 import { IconButton } from "@/components/IconButton";
 
 const CRUISE_ALERT_INTERVAL_MS = 1000;
+const ACTIVE_TRIP_KEEP_AWAKE_TAG = "active-trip-screen";
 
 export default function ActiveTripScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
   const navigation = useNavigation();
   const session = useTripsSession();
+  const { data: profile } = useGetProfile();
   const { isFullscreen, setIsFullscreen } = useTripFullscreen();
   const { width, height } = useWindowDimensions();
   const { data: vehicle } = useActiveVehicle();
@@ -91,10 +96,50 @@ export default function ActiveTripScreen() {
     isCruiseControlEnabled &&
     activeTrip !== null &&
     exceedsCruiseSpeed(instantaneousSpeedKmh, cruiseSpeedKmh);
+  const shouldKeepScreenAwake =
+    Platform.OS === "android" &&
+    session.isHydrated &&
+    activeTrip !== null &&
+    profile?.keepScreenAwakeDuringTrip === true;
 
   const toggleFullscreen = useCallback(() => {
     setIsFullscreen((current) => !current);
   }, [setIsFullscreen]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!shouldKeepScreenAwake) return;
+
+      let isFocused = true;
+      let isActivated = false;
+      const releaseKeepAwake = () => {
+        void deactivateKeepAwake(ACTIVE_TRIP_KEEP_AWAKE_TAG).catch(
+          (error: unknown) => {
+            console.error(
+              "Could not release active trip screen wake lock",
+              error,
+            );
+          },
+        );
+      };
+
+      void activateKeepAwakeAsync(ACTIVE_TRIP_KEEP_AWAKE_TAG)
+        .then(() => {
+          isActivated = true;
+          if (!isFocused) {
+            releaseKeepAwake();
+          }
+        })
+        .catch((error: unknown) => {
+          console.error("Could not keep screen awake during trip", error);
+        });
+
+      return () => {
+        isFocused = false;
+        if (isActivated) releaseKeepAwake();
+      };
+    }, [shouldKeepScreenAwake]),
+  );
 
   useEffect(() => {
     if (!isOverSpeed || isCruiseAlertMuted || !cruiseAlertStatus.isLoaded) {

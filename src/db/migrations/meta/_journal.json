@@ -162,6 +162,13 @@
       "when": 1796974134637,
       "tag": "0022_red_arachne",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1797595469936,
+      "tag": "0023_brown_mastermind",
+      "breakpoints": true
     }
   ]
 }

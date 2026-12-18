@@ -58,6 +58,11 @@ export const profileRecords = sqliteTable("profile", {
   tripSamplingIntervalSeconds: integer("trip_sampling_interval_seconds")
     .notNull()
     .default(DEFAULT_TRIP_SAMPLING_INTERVAL_SECONDS),
+  keepScreenAwakeDuringTrip: integer("keep_screen_awake_during_trip", {
+    mode: "boolean",
+  })
+    .notNull()
+    .default(true),
 });
 
 export const vehiclesRecords = sqliteTable("vehicles", {
