@@ -8,11 +8,16 @@ import {
   SquareIcon,
   TriangleAlertIcon,
 } from "lucide-react-native";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { Button } from "@/components/Button";
 import { FloatButton } from "@/components/FloatButton";
-import { TripOdometerModal } from "@/components/forms/TripOdometerModal";
 import { SpeedGauge } from "@/components/SpeedGauge";
 import { Text } from "@/components/Text";
 import { GlobalStyles, Theme } from "@/constants";
@@ -35,12 +40,13 @@ export default function ActiveTripScreen() {
   const { t, isRTL, distanceUnit } = useTranslation();
   const navigation = useNavigation();
   const session = useTripsSession();
+  const { width, height } = useWindowDimensions();
   const { data: vehicle } = useActiveVehicle();
-  const [finishVisible, setFinishVisible] = useState(false);
   const hasNavigatedToDetails = useRef(false);
   const useMiles = isMilesDistanceUnit(vehicle?.distanceUnit);
   const speedUnit = speedUnitLabel(useMiles);
   const activeTrip = session.activeTrip;
+  const isLandscape = width > height && width >= 600;
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -73,16 +79,15 @@ export default function ActiveTripScreen() {
     }
   }, [activeTrip, session.isEnding, session.isHydrated]);
 
-  const handleFinish = async (finalOdometer: number) => {
+  const handleFinish = async () => {
     if (hasNavigatedToDetails.current) return;
     hasNavigatedToDetails.current = true;
-    const trip = await session.end(finalOdometer);
+    const trip = await session.end();
     if (!trip) {
       hasNavigatedToDetails.current = false;
       return;
     }
 
-    setFinishVisible(false);
     router.replace({
       pathname: "/trips/[id]",
       params: { id: String(trip.id) },
@@ -150,10 +155,15 @@ export default function ActiveTripScreen() {
   return (
     <View style={[styles.wrapper, isRTL && GlobalStyles.rtl]}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          isLandscape && styles.landscapeContent,
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.speedCard}>
+        <View
+          style={[styles.speedCard, isLandscape && styles.landscapeSpeedCard]}
+        >
           <View style={styles.speedHeader}>
             <Text style={styles.speedTitle}>{t("trips.gpsSpeed")}</Text>
             <View
@@ -193,68 +203,75 @@ export default function ActiveTripScreen() {
           </View>
         </View>
 
-        <View style={styles.tripHeader}>
-          <View style={styles.activeDot} />
-          <Text style={styles.tripTitle}>{t("trips.tripInProgress")}</Text>
-          <Text style={styles.tripDate}>
-            {formatTripDateTime(activeTrip.startedAt, isRTL)}
-          </Text>
-        </View>
+        <View style={isLandscape ? styles.landscapeInfoColumn : undefined}>
+          <View
+            style={[
+              styles.tripHeader,
+              isLandscape && styles.landscapeTripHeader,
+            ]}
+          >
+            <View style={styles.activeDot} />
+            <Text style={styles.tripTitle}>{t("trips.tripInProgress")}</Text>
+            <Text style={styles.tripDate}>
+              {formatTripDateTime(activeTrip.startedAt, isRTL)}
+            </Text>
+          </View>
 
-        <View style={styles.metricsGrid}>
-          {metrics.map((item) => {
-            const Icon = item.icon;
-            return (
-              <View key={item.key} style={styles.metricCard}>
-                <View
-                  style={[
-                    styles.metricIcon,
-                    { backgroundColor: `${item.color}15` },
-                  ]}
-                >
-                  <Icon size={18} color={item.color} />
+          <View style={styles.metricsGrid}>
+            {metrics.map((item) => {
+              const Icon = item.icon;
+              return (
+                <View key={item.key} style={styles.metricCard}>
+                  <View
+                    style={[
+                      styles.metricIcon,
+                      { backgroundColor: `${item.color}15` },
+                    ]}
+                  >
+                    <Icon size={18} color={item.color} />
+                  </View>
+                  <Text style={styles.metricLabel}>{item.label}</Text>
+                  <Text style={styles.metricValue}>{item.value}</Text>
                 </View>
-                <Text style={styles.metricLabel}>{item.label}</Text>
-                <Text style={styles.metricValue}>{item.value}</Text>
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
 
-        {session.gpsStatus === "denied" ||
-        session.gpsStatus === "services-disabled" ||
-        session.gpsStatus === "error" ? (
-          <View style={styles.alertCard}>
-            <TriangleAlertIcon size={22} color={Theme.danger} />
-            <View style={styles.alertContent}>
-              <Text style={styles.alertText}>
-                {session.gpsStatus === "denied"
-                  ? t("trips.permissionDenied")
-                  : session.gpsStatus === "services-disabled"
-                    ? t("trips.servicesDisabled")
-                    : t("trips.gpsError")}
-              </Text>
-              <View style={styles.alertActions}>
-                {session.gpsStatus === "denied" && (
+          {session.gpsStatus === "denied" ||
+          session.gpsStatus === "services-disabled" ||
+          session.gpsStatus === "error" ? (
+            <View style={styles.alertCard}>
+              <TriangleAlertIcon size={22} color={Theme.danger} />
+              <View style={styles.alertContent}>
+                <Text style={styles.alertText}>
+                  {session.gpsStatus === "denied"
+                    ? t("trips.permissionDenied")
+                    : session.gpsStatus === "services-disabled"
+                      ? t("trips.servicesDisabled")
+                      : t("trips.gpsError")}
+                </Text>
+                <View style={styles.alertActions}>
+                  {session.gpsStatus === "denied" && (
+                    <Button
+                      title={t("trips.openSettings")}
+                      variant="subtle"
+                      color="red"
+                      onPress={session.openSettings}
+                      style={styles.alertButton}
+                    />
+                  )}
                   <Button
-                    title={t("trips.openSettings")}
+                    title={t("trips.retry")}
                     variant="subtle"
-                    color="red"
-                    onPress={session.openSettings}
+                    color="blue"
+                    onPress={session.retryGps}
                     style={styles.alertButton}
                   />
-                )}
-                <Button
-                  title={t("trips.retry")}
-                  variant="subtle"
-                  color="blue"
-                  onPress={session.retryGps}
-                  style={styles.alertButton}
-                />
+                </View>
               </View>
             </View>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
       </ScrollView>
 
       <FloatButton
@@ -262,22 +279,7 @@ export default function ActiveTripScreen() {
         text={t("trips.endTrip")}
         color={Theme.danger}
         placement={isRTL ? "left" : "right"}
-        onPress={() => {
-          setFinishVisible(true);
-        }}
-      />
-
-      <TripOdometerModal
-        visible={finishVisible}
-        title={t("trips.finalOdometer")}
-        description={t("trips.finishOdometerDescription")}
-        label={`${t("trips.finalOdometer")} (${distanceUnit})`}
-        value={activeTrip.startOdometer ?? 0}
-        minimum={activeTrip.startOdometer ?? 0}
-        confirmText={t("trips.endTrip")}
-        loading={session.isEnding}
-        onConfirm={(finalOdometer) => void handleFinish(finalOdometer)}
-        onCancel={() => setFinishVisible(false)}
+        onPress={() => void handleFinish()}
       />
     </View>
   );
@@ -299,6 +301,12 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 92,
   },
+  landscapeContent: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 14,
+    paddingBottom: 16,
+  },
   speedCard: {
     backgroundColor: Theme.surface,
     borderRadius: 20,
@@ -306,6 +314,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     marginBottom: 16,
+  },
+  landscapeSpeedCard: {
+    flex: 1,
+    justifyContent: "space-between",
+    marginBottom: 0,
+  },
+  landscapeInfoColumn: {
+    flex: 1,
+    justifyContent: "center",
+    gap: 10,
   },
   speedHeader: {
     flexDirection: "row",
@@ -354,6 +372,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     marginBottom: 12,
+  },
+  landscapeTripHeader: {
+    flexWrap: "wrap",
+    marginBottom: 0,
   },
   activeDot: {
     width: 8,

@@ -73,6 +73,10 @@ export function useTripsSession() {
   const { data: profile } = useGetProfile();
 
   const [idleSpeedMps, setIdleSpeedMps] = useState<number | null>(null);
+  const [liveSpeed, setLiveSpeed] = useState<{
+    speedMps: number | null;
+    timestamp: number;
+  } | null>(null);
   const [accuracyMeters, setAccuracyMeters] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>("loading");
   const [gpsAttempt, setGpsAttempt] = useState(0);
@@ -121,6 +125,14 @@ export function useTripsSession() {
     setClock(Date.now());
     const interval = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(interval);
+  }, [activeTripId]);
+
+  useEffect(() => {
+    idlePreviousRef.current = null;
+    setLiveSpeed(null);
+    if (activeTripId === null) {
+      setIdleSpeedMps(null);
+    }
   }, [activeTripId]);
 
   const stopWatcher = useCallback(() => {
@@ -178,6 +190,15 @@ export function useTripsSession() {
               setAccuracyMeters(nextAccuracy);
 
               if (activeTripId !== null) {
+                setLiveSpeed({
+                  speedMps: resolveIdleSpeed(location, idlePreviousRef.current),
+                  timestamp: location.timestamp,
+                });
+                idlePreviousRef.current = {
+                  latitude: location.coords.latitude,
+                  longitude: location.coords.longitude,
+                  timestamp: location.timestamp,
+                };
                 void recordTripLocations([location]).catch((error) => {
                   console.error(
                     "Could not record foreground trip point",
@@ -239,7 +260,7 @@ export function useTripsSession() {
   }, []);
 
   const start = useCallback(
-    async (startOdometer: number) => {
+    async (startOdometer?: number) => {
       if (isStarting || isEnding) return false;
 
       setIsStarting(true);
@@ -250,7 +271,7 @@ export function useTripsSession() {
       try {
         const result = await startTrip({
           ...notificationOptionsRef.current,
-          startOdometer,
+          ...(startOdometer === undefined ? {} : { startOdometer }),
         });
         if (result.trackingMode === "foreground") {
           setBackgroundIssue(
@@ -288,34 +309,31 @@ export function useTripsSession() {
     [isStarting, isEnding, stopWatcher, t],
   );
 
-  const end = useCallback(
-    async (finalOdometer: number) => {
-      if (isEnding || isStarting) return null;
+  const end = useCallback(async () => {
+    if (isEnding || isStarting) return null;
 
-      setIsEnding(true);
-      stopWatcher();
+    setIsEnding(true);
+    stopWatcher();
 
-      try {
-        const completedTrip = await endTrip(finalOdometer);
-        if (completedTrip) {
-          setBackgroundIssue(null);
-          Toast({ text: t("trips.tripSaved"), type: "success" });
-          await queryClient.invalidateQueries({
-            queryKey: tripQueryKey.list,
-          });
-        }
-        return completedTrip;
-      } catch (error) {
-        console.error("Could not end trip", error);
-        Alert.alert(t("trips.endFailed"), t("trips.endFailedMessage"));
-        setGpsAttempt((attempt) => attempt + 1);
-        return null;
-      } finally {
-        setIsEnding(false);
+    try {
+      const completedTrip = await endTrip();
+      if (completedTrip) {
+        setBackgroundIssue(null);
+        Toast({ text: t("trips.tripSaved"), type: "success" });
+        await queryClient.invalidateQueries({
+          queryKey: tripQueryKey.list,
+        });
       }
-    },
-    [isEnding, isStarting, stopWatcher, t],
-  );
+      return completedTrip;
+    } catch (error) {
+      console.error("Could not end trip", error);
+      Alert.alert(t("trips.endFailed"), t("trips.endFailedMessage"));
+      setGpsAttempt((attempt) => attempt + 1);
+      return null;
+    } finally {
+      setIsEnding(false);
+    }
+  }, [isEnding, isStarting, stopWatcher, t]);
 
   const elapsedSeconds =
     activeTrip !== null
@@ -333,12 +351,18 @@ export function useTripsSession() {
     lastRecordedAt !== null &&
     Date.now() - lastRecordedAt.getTime() >
       Math.max(15_000, samplingSeconds * 3000);
+  const liveSpeedIsFresh =
+    liveSpeed !== null &&
+    Date.now() >= liveSpeed.timestamp &&
+    clock - liveSpeed.timestamp <= Math.max(15_000, samplingSeconds * 3000);
 
   const currentSpeedMps =
     activeTrip !== null
-      ? speedIsStale
-        ? null
-        : (tripState.metrics?.lastSpeedMps ?? null)
+      ? liveSpeedIsFresh && liveSpeed.speedMps !== null
+        ? liveSpeed.speedMps
+        : speedIsStale
+          ? null
+          : (tripState.metrics?.lastSpeedMps ?? null)
       : idleSpeedMps;
   const currentAccuracyMeters =
     activeTrip !== null

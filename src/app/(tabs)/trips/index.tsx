@@ -59,8 +59,8 @@ export default function TripsScreen() {
     });
   }, [navigation, t]);
 
-  const handleStart = async (startOdometer: number) => {
-    if (await session.start(startOdometer)) {
+  const handleStart = async (startOdometer: number | null) => {
+    if (await session.start(startOdometer ?? undefined)) {
       setStartVisible(false);
       router.push("/trips/active");
     }
@@ -166,8 +166,8 @@ export default function TripsScreen() {
         visible={startVisible}
         title={t("trips.startOdometer")}
         description={t("trips.startOdometerDescription")}
-        label={t("trips.currentOdometer")}
-        value={0}
+        value={null}
+        optional
         confirmText={t("trips.startTrip")}
         loading={session.isStarting}
         onConfirm={(startOdometer) => void handleStart(startOdometer)}

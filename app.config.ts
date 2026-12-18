@@ -5,7 +5,7 @@ const config: ExpoConfig = {
   slug: "khodban",
   scheme: "xyz.nateghi.khodban",
   version: "2.2.0",
-  orientation: "portrait",
+  orientation: "default",
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   platforms: ["android"],

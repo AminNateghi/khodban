@@ -3,8 +3,6 @@ import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import Modal from "@/components/Modal";
-import { Text } from "@/components/Text";
-import { Theme } from "@/constants";
 import { useTranslation } from "@/languages/useTranslation";
 import { convertPersianNumberToEnglish } from "@/utils/number-format";
 
@@ -12,12 +10,12 @@ type Props = {
   visible: boolean;
   title: string;
   description: string;
-  label: string;
-  value: number;
+  value: number | null;
   minimum?: number;
+  optional?: boolean;
   confirmText: string;
   loading?: boolean;
-  onConfirm: (value: number) => void;
+  onConfirm: (value: number | null) => void;
   onCancel: () => void;
 };
 
@@ -25,26 +23,32 @@ export function TripOdometerModal({
   visible,
   title,
   description,
-  label,
   value,
   minimum = 0,
+  optional = false,
   confirmText,
   loading = false,
   onConfirm,
   onCancel,
 }: Props) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(String(value));
+  const [draft, setDraft] = useState(value === null ? "" : String(value));
   const [invalid, setInvalid] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
-    setDraft(String(value));
+    setDraft(value === null ? "" : String(value));
     setInvalid(false);
   }, [visible, value]);
 
   const confirm = () => {
     const normalized = convertPersianNumberToEnglish(draft.trim());
+    if (optional && normalized === "") {
+      setInvalid(false);
+      onConfirm(null);
+      return;
+    }
+
     const reading = /^\d+$/.test(normalized) ? Number(normalized) : Number.NaN;
     if (!Number.isSafeInteger(reading) || reading < minimum) {
       setInvalid(true);
@@ -65,6 +69,7 @@ export function TripOdometerModal({
       <View style={styles.content}>
         <Input
           label={description}
+          value={draft}
           keyboardType="number-pad"
           maxLength={15}
           error={invalid ? t("trips.invalidOdometer") : undefined}

@@ -1,11 +1,16 @@
 import dayjs from "dayjs";
 import jalaliday from "jalaliday";
 import { convertEnglishNumberToPersian } from "./number-format";
+import { metersToDisplayDistance } from "./trip-odometer";
+
+export {
+  calculateEndOdometer,
+  displayDistanceToMeters,
+  metersToDisplayDistance,
+} from "./trip-odometer";
 
 dayjs.extend(jalaliday);
 
-const METERS_PER_MILE = 1609.344;
-const METERS_PER_KILOMETER = 1000;
 const MPS_TO_KMH = 3.6;
 const MPS_TO_MPH = 2.2369362920544;
 
@@ -14,20 +19,6 @@ export function isMilesDistanceUnit(unit: string | null | undefined): boolean {
 
   const normalized = unit.toLowerCase();
   return normalized.includes("mile") || normalized.endsWith("mi");
-}
-
-export function metersToDisplayDistance(
-  meters: number,
-  useMiles: boolean,
-): number {
-  return meters / (useMiles ? METERS_PER_MILE : METERS_PER_KILOMETER);
-}
-
-export function displayDistanceToMeters(
-  distance: number,
-  useMiles: boolean,
-): number {
-  return distance * (useMiles ? METERS_PER_MILE : METERS_PER_KILOMETER);
 }
 
 export function mpsToDisplaySpeed(mps: number, useMiles: boolean): number {

@@ -20,7 +20,6 @@ export const tripSchema = (t: (key: TranslationKey) => string) =>
     .object({
       name: z.string(),
       startOdometer: z.string(),
-      endOdometer: z.string(),
       startLocationName: z.string(),
       endLocationName: z.string(),
       note: z.string(),
@@ -28,33 +27,12 @@ export const tripSchema = (t: (key: TranslationKey) => string) =>
     .superRefine((trip, context) => {
       const message = t("trips.invalidTripOdometer");
       const startOdometer = parseOdometerDraft(trip.startOdometer);
-      const endOdometer = parseOdometerDraft(trip.endOdometer);
 
       if (Number.isNaN(startOdometer)) {
         context.addIssue({
           code: "custom",
           message,
           path: ["startOdometer"],
-        });
-      }
-
-      if (Number.isNaN(endOdometer)) {
-        context.addIssue({
-          code: "custom",
-          message,
-          path: ["endOdometer"],
-        });
-      }
-
-      if (
-        startOdometer !== null &&
-        endOdometer !== null &&
-        endOdometer < startOdometer
-      ) {
-        context.addIssue({
-          code: "custom",
-          message,
-          path: ["endOdometer"],
         });
       }
     });

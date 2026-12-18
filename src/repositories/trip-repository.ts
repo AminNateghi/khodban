@@ -1,12 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { tripPointsRecords, tripsRecords, vehiclesRecords } from "@/db/schema";
+import { tripsRecords, vehiclesRecords } from "@/db/schema";
 import type { TripDto } from "@/types/interfaces";
-import {
-  displayDistanceToMeters,
-  isMilesDistanceUnit,
-} from "@/utils/trip-format";
+import { calculateEndOdometer, isMilesDistanceUnit } from "@/utils/trip-format";
 import { queryClient } from "@/utils/query-client";
 import { getActiveVehicleId, useActiveVehicleId } from "./active-vehicle";
 
@@ -69,7 +66,6 @@ export function useUpdateTrip() {
       TripDto,
       | "name"
       | "startOdometer"
-      | "endOdometer"
       | "startLocationName"
       | "endLocationName"
       | "note"
@@ -87,50 +83,35 @@ export function useUpdateTrip() {
         throw new Error("Completed trip not found");
       }
 
-      const { startOdometer, endOdometer } = values;
+      const { startOdometer } = values;
       if (
-        (startOdometer !== null &&
-          (!Number.isSafeInteger(startOdometer) || startOdometer < 0)) ||
-        (endOdometer !== null &&
-          (!Number.isSafeInteger(endOdometer) || endOdometer < 0)) ||
-        (startOdometer !== null &&
-          endOdometer !== null &&
-          endOdometer < startOdometer)
+        startOdometer !== null &&
+        (!Number.isSafeInteger(startOdometer) || startOdometer < 0)
       ) {
         throw new Error("Invalid trip odometer readings");
       }
 
-      let distanceMeters: number;
-      if (startOdometer !== null && endOdometer !== null) {
-        const vehicle = await db.query.vehiclesRecords.findFirst({
-          where: eq(vehiclesRecords.id, trip.vehicleId),
-        });
-        distanceMeters = displayDistanceToMeters(
-          endOdometer - startOdometer,
-          isMilesDistanceUnit(vehicle?.distanceUnit),
-        );
-      } else {
-        const [aggregate] = await db
-          .select({
-            distanceMeters: sql<number>`coalesce(sum(${tripPointsRecords.distanceFromPreviousMeters}), 0)`,
-          })
-          .from(tripPointsRecords)
-          .where(eq(tripPointsRecords.tripId, trip.id));
-        distanceMeters = Number(aggregate?.distanceMeters ?? 0);
-      }
+      const vehicle = await db.query.vehiclesRecords.findFirst({
+        where: eq(vehiclesRecords.id, trip.vehicleId),
+      });
+      const endOdometer = calculateEndOdometer(
+        startOdometer,
+        trip.distanceMeters,
+        isMilesDistanceUnit(vehicle?.distanceUnit),
+      );
 
       return db
         .update(tripsRecords)
         .set({
           ...values,
+          endOdometer,
           name: values.name?.trim() || null,
           startLocationName: values.startLocationName?.trim() || null,
           endLocationName: values.endLocationName?.trim() || null,
           note: values.note?.trim() || null,
-          distanceMeters,
           averageSpeedMps:
             trip.durationSeconds > 0
-              ? distanceMeters / trip.durationSeconds
+              ? trip.distanceMeters / trip.durationSeconds
               : 0,
         })
         .where(

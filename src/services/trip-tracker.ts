@@ -17,10 +17,7 @@ import {
 import { getActiveVehicleId } from "@/repositories/active-vehicle";
 import type { TripDto } from "@/types/interfaces";
 import { haversineMeters } from "@/utils/geo";
-import {
-  displayDistanceToMeters,
-  isMilesDistanceUnit,
-} from "@/utils/trip-format";
+import { calculateEndOdometer, isMilesDistanceUnit } from "@/utils/trip-format";
 
 export const TRIP_LOCATION_TASK = "khodban-trip-location";
 
@@ -631,7 +628,7 @@ export function recordTripLocations(
   return run;
 }
 
-async function endTripInternal(finalOdometer: number): Promise<TripDto | null> {
+async function endTripInternal(): Promise<TripDto | null> {
   const trip = await getActiveTripRecord();
   if (!trip) {
     setState({
@@ -641,14 +638,6 @@ async function endTripInternal(finalOdometer: number): Promise<TripDto | null> {
       trackingMode: null,
     });
     return null;
-  }
-
-  if (
-    !Number.isSafeInteger(finalOdometer) ||
-    finalOdometer < 0 ||
-    (trip.startOdometer !== null && finalOdometer < trip.startOdometer)
-  ) {
-    throw new Error("Invalid final odometer");
   }
 
   await stopTask();
@@ -662,27 +651,25 @@ async function endTripInternal(finalOdometer: number): Promise<TripDto | null> {
   const vehicle = await db.query.vehiclesRecords.findFirst({
     where: eq(vehiclesRecords.id, trip.vehicleId),
   });
-  const distanceMeters =
-    trip.startOdometer === null
-      ? aggregate.distanceMeters
-      : displayDistanceToMeters(
-          finalOdometer - trip.startOdometer,
-          isMilesDistanceUnit(vehicle?.distanceUnit),
-        );
+  const endOdometer = calculateEndOdometer(
+    trip.startOdometer,
+    aggregate.distanceMeters,
+    isMilesDistanceUnit(vehicle?.distanceUnit),
+  );
 
   const [completedTrip] = await db
     .update(tripsRecords)
     .set({
       status: "completed",
       endedAt,
-      endOdometer: finalOdometer,
+      endOdometer,
       durationSeconds,
-      distanceMeters,
+      distanceMeters: aggregate.distanceMeters,
       movingSeconds: aggregate.movingSeconds,
       stoppedSeconds: aggregate.stoppedSeconds,
       maxSpeedMps: aggregate.maxSpeedMps,
       averageSpeedMps:
-        durationSeconds > 0 ? distanceMeters / durationSeconds : 0,
+        durationSeconds > 0 ? aggregate.distanceMeters / durationSeconds : 0,
     })
     .where(and(eq(tripsRecords.id, trip.id), eq(tripsRecords.status, "active")))
     .returning();
@@ -697,10 +684,10 @@ async function endTripInternal(finalOdometer: number): Promise<TripDto | null> {
   return completedTrip ?? null;
 }
 
-export function endTrip(finalOdometer: number): Promise<TripDto | null> {
+export function endTrip(): Promise<TripDto | null> {
   const run = recordQueue.then(
-    () => endTripInternal(finalOdometer),
-    () => endTripInternal(finalOdometer),
+    () => endTripInternal(),
+    () => endTripInternal(),
   );
   recordQueue = run.catch(() => undefined);
   return run;

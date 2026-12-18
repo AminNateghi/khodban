@@ -44,7 +44,6 @@ import { IconButton } from "@/components/IconButton";
 const defaultTripValues = {
   name: "",
   startOdometer: "",
-  endOdometer: "",
   startLocationName: "",
   endLocationName: "",
   note: "",
@@ -131,7 +130,6 @@ export default function TripDetailsScreen() {
       name: trip.name ?? "",
       startOdometer:
         trip.startOdometer === null ? "" : String(trip.startOdometer),
-      endOdometer: trip.endOdometer === null ? "" : String(trip.endOdometer),
       startLocationName: trip.startLocationName ?? "",
       endLocationName: trip.endLocationName ?? "",
       note: trip.note ?? "",
@@ -152,7 +150,6 @@ export default function TripDetailsScreen() {
         id: trip.id,
         name: values.name.trim() || null,
         startOdometer: parseOdometerDraft(values.startOdometer),
-        endOdometer: parseOdometerDraft(values.endOdometer),
         startLocationName: values.startLocationName.trim() || null,
         endLocationName: values.endLocationName.trim() || null,
         note: values.note.trim() || null,
@@ -307,21 +304,6 @@ export default function TripDetailsScreen() {
                 onBlur={onBlur}
                 onChangeText={onChange}
                 error={errors.startOdometer?.message}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="endOdometer"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <Input
-                label={t("trips.finalOdometer")}
-                value={value}
-                keyboardType="number-pad"
-                maxLength={15}
-                onBlur={onBlur}
-                onChangeText={onChange}
-                error={errors.endOdometer?.message}
               />
             )}
           />
