@@ -29,6 +29,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify signing plugin
+        run: |
+          echo "Building commit: $GITHUB_SHA"
+          echo "Plugin contents:"
+          git show "$GITHUB_REF_NAME:plugins/with-android-release-signing.js"          
+
       - name: Validate release tag
         shell: bash
         run: |
@@ -73,8 +79,16 @@ jobs:
           android sdk list --beta --all
           android sdk install --beta platforms/android-37 build-tools/37.0.0
 
+      # ==========================================
+      # GENERATE AND CONFIGURE ANDROID PROJECT
+      # ==========================================
+
       - name: Generate Android project
         run: pnpm exec expo prebuild --platform android --clean
+
+      # ==========================================
+      # SIGNING
+      # ==========================================
 
       - name: Restore release keystore
         env:
@@ -83,9 +97,15 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir -p android/app
+
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode \
             > android/app/release-key.jks
+
           test -s android/app/release-key.jks
+
+      # ==========================================
+      # BUILD ALL FOUR ARCHITECTURES
+      # ==========================================
 
       - name: Build Release APK
         working-directory: android
@@ -95,22 +115,70 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --stacktrace
+
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          for ABI in \
+            armeabi-v7a \
+            arm64-v8a \
+            x86 \
+            x86_64
+          do
+            echo "======================================"
+            echo "Building APK for $ABI"
+            echo "======================================"
+
+            # Remove previous architecture build.
+            ./gradlew clean
+
+            # Build the selected architecture.
+            ./gradlew :app:assembleRelease \
+              "-PreactNativeArchitectures=${ABI}" \
+              --stacktrace
+
+            APK="app/build/outputs/apk/release/app-release.apk"
+
+            if [[ ! -s "$APK" ]]; then
+              echo "ERROR: APK missing for $ABI"
+              exit 1
+            fi
+
+            # Save immediately outside the Android build directory.
+            OUTPUT="${GITHUB_WORKSPACE}/khodban_v${VERSION}_${ABI}.apk"
+
+            cp "$APK" "$OUTPUT"
+
+            echo "Created: $OUTPUT"
+
+          done
+
+          echo "======================================"
+          echo "Verifying all APKs"
+          echo "======================================"
+
+          ls -lh "${GITHUB_WORKSPACE}"/khodban_v*.apk
+
+          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
+            test -s "${GITHUB_WORKSPACE}/khodban_v${VERSION}_${ABI}.apk"
+          done
+
+          echo "All four APKs generated successfully."
+
+      # ==========================================
+      # CLEANUP
+      # ==========================================
 
       - name: Remove signing key
         if: always()
         run: |
           rm -f android/app/release-key.jks
 
-      - name: Rename APK
-        shell: bash
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          APK="android/app/build/outputs/apk/release/app-release.apk"
-
-          test -s "$APK"
-          mv "$APK" "khodban_v${VERSION}.apk"
+      # ==========================================
+      # UPLOAD ARTIFACTS
+      # ==========================================
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
