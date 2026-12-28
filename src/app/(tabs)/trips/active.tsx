@@ -290,7 +290,7 @@ export default function ActiveTripScreen() {
       label: t("trips.duration"),
       value: formatTripDuration(session.elapsedSeconds, isRTL),
       icon: ClockIcon,
-      color: Theme.purple,
+      color: Theme.darkCyan,
     },
     {
       key: "maxSpeed",

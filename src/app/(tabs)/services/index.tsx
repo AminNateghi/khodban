@@ -42,7 +42,7 @@ export default function ServicesScreen() {
         <FloatButton
           icon={PlusIcon}
           text={t("services.createTitle")}
-          color={Theme.purple}
+          color={Theme.darkCyan}
           placement={isRTL ? "bottomLeft" : "bottomRight"}
           onPress={() => navigateOnce(() => router.push("/services/form"))}
         />
@@ -60,7 +60,7 @@ export default function ServicesScreen() {
             help={currencySymbol}
             subtitle={`${numberFormat(service.odometer, { isRTL })} ${t("common.odometer")}`}
             icon={WrenchIcon}
-            color={Theme.purple}
+            color={Theme.darkCyan}
             rtl={isRTL}
             onPress={(id) => {
               navigateOnce(() =>

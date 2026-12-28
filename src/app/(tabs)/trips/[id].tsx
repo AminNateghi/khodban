@@ -209,7 +209,7 @@ export default function TripDetailsScreen() {
       label: t("trips.duration"),
       value: formatTripDuration(trip.durationSeconds, isRTL),
       icon: ClockIcon,
-      color: Theme.purple,
+      color: Theme.darkCyan,
     },
     {
       key: "averageSpeed",

@@ -137,7 +137,7 @@ export default function DashboardScreen() {
               value={statistics.services.totalServiceCost}
               help={currencySymbol}
               icon={WrenchIcon}
-              color={Theme.purple}
+              color={Theme.darkCyan}
             />
             <StatCard
               title={t("dashboard.expenses")}
