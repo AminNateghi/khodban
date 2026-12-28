@@ -1,7 +1,8 @@
 import { router, useNavigation } from "expo-router";
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
   ClockIcon,
-  GaugeIcon,
   MapPinIcon,
   PlayIcon,
   RoadIcon,
@@ -28,9 +29,7 @@ import {
   formatTripDateTime,
   formatTripDistance,
   formatTripDuration,
-  formatTripSpeed,
   isMilesDistanceUnit,
-  speedUnitLabel,
 } from "@/utils/trip-format";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -47,7 +46,6 @@ export default function TripsScreen() {
   const { data: vehicle } = useActiveVehicle();
   const [startVisible, setStartVisible] = useState(false);
   const useMiles = isMilesDistanceUnit(vehicle?.distanceUnit);
-  const speedUnit = speedUnitLabel(useMiles);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -125,12 +123,14 @@ export default function TripsScreen() {
                 <Text style={styles.tripMetaText}>
                   {formatTripDuration(trip.durationSeconds, isRTL)}
                 </Text>
-                <GaugeIcon size={13} color={Theme.textSecondary} />
-                <Text style={styles.tripMetaText}>
-                  {formatTripSpeed(trip.averageSpeedMps, isRTL, useMiles, 1)}{" "}
-                  {speedUnit}
-                </Text>
               </View>
+            </View>
+            <View style={styles.rightContent}>
+              {isRTL ? (
+                <ChevronLeftIcon size={18} color={Theme.textMuted} />
+              ) : (
+                <ChevronRightIcon size={18} color={Theme.textMuted} />
+              )}
             </View>
           </Pressable>
         )}
@@ -253,5 +253,10 @@ const styles = StyleSheet.create({
   retryButton: {
     alignSelf: "stretch",
     marginTop: 8,
+  },
+  rightContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
 });
