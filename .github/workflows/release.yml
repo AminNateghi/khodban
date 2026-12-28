@@ -132,6 +132,7 @@ jobs:
             echo "======================================"
 
             # Remove previous architecture build.
+            rm -rf app/.cxx
             ./gradlew clean
 
             # Build the selected architecture.
