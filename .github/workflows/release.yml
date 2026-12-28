@@ -107,6 +107,13 @@ jobs:
       # BUILD ALL FOUR ARCHITECTURES
       # ==========================================
 
+      - name: Clean Android native build artifacts
+        run: |
+          rm -rf android/app/.cxx
+          rm -rf android/app/build
+          rm -rf android/build
+          rm -rf android/.gradle
+
       - name: Build Release APK
         working-directory: android
         env:
@@ -132,7 +139,6 @@ jobs:
             echo "======================================"
 
             # Remove previous architecture build.
-            rm -rf app/.cxx
             ./gradlew clean
 
             # Build the selected architecture.
