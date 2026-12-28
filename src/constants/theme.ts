@@ -27,7 +27,7 @@ export const Theme = {
   green: "#16a34a",
   road: "#713B4B",
 
-  strongAmbZer: "#F59E0B",
+  strongAmber: "#F59E0B",
   orange: "#ea580c",
   red: "#dc2626",
   mulberry: "#8d0d49",
