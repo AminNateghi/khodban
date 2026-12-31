@@ -118,11 +118,11 @@ jobs:
       # Generate native C++ Codegen files ONCE
       # ==========================================
       
-      - name: Generate React Native Codegen
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew generateCodegenArtifactsFromSchema --stacktrace
+      # - name: Generate React Native Codegen
+      #   working-directory: android
+      #   run: |
+      #     chmod +x gradlew
+      #     ./gradlew generateCodegenArtifactsFromSchema --stacktrace
 
       - name: Build Release APK
         working-directory: android
