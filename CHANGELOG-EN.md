@@ -1,3 +1,7 @@
+# v2.3.2
+
+- Reducing application size
+
 # v2.3.0
 
 - Add Cruise Control to Trips
