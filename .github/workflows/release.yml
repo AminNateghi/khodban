@@ -113,6 +113,16 @@ jobs:
           rm -rf android/app/build
           rm -rf android/build
           rm -rf android/.gradle
+      
+      # ==========================================
+      # Generate native C++ Codegen files ONCE
+      # ==========================================
+      
+      - name: Generate React Native Codegen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew generateCodegenArtifactsFromSchema --stacktrace
 
       - name: Build Release APK
         working-directory: android
@@ -137,9 +147,6 @@ jobs:
             echo "======================================"
             echo "Building APK for $ABI"
             echo "======================================"
-
-            # Remove previous architecture build.
-            ./gradlew clean
 
             # Build the selected architecture.
             ./gradlew :app:assembleRelease \
